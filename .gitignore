@@ -19,3 +19,5 @@ testruns/
 
 # Ohniel's scream: a vanilla voice line (Bethesda data), rebuilt by tools/make_scream.py
 data/Sound/
+# Release zips (tools/make_release.py); they go to Nexus
+dist/
