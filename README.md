@@ -524,3 +524,8 @@ All plugin amounts are F1-menu sliders and INI keys; 0 turns one off.
 - **Ohniel's scream** is a vanilla voice line and is not in this repo; `tools/make_scream.py` extracts it from your game.
 - `extern/SKSEMenuFramework/` is the SKSE Menu Framework API header, LGPL-2.1 (see its `LICENSE` and `SOURCE.txt`).
 - Translations and patches are welcome. Please tell me and credit Portal Spheres.
+
+**Credits:** the SKSE team; CommonLibSSE-NG (alandtse and contributors, GPL-3.0); meh321's Address Library;
+SKSE Menu Framework (QTR-Modding / Thiago099); see-through portals follow the technique of Riftweaver by Geotide
+(GPL-3.0); MinHook (Tsuda Kageyu, BSD-2), spdlog and fmt (MIT), DirectXTK (Microsoft, MIT). Skyrim, its meshes,
+textures and voice files belong to Bethesda Softworks. Made with Claude (Anthropic) as a coding assistant.

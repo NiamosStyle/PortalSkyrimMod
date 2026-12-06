@@ -132,5 +132,5 @@ Another rendering mod (ENB, Community Shaders) may break the hooks.
 ## Credit and licence
 
 The order of engine calls and the ids come from Riftweaver (Geotide/Riftweaver, GPL-3.0-or-later),
-read from its source. `View.cpp` is written independently, but follows its technique closely. If this
-plugin is ever distributed, check that against Riftweaver's GPL-3 licence (this repository is MIT).
+read from its source. `View.cpp` is written independently, but follows its technique closely. Portal Spheres is
+GPL-3.0-or-later too (see `LICENSE`), so the two licences agree; Riftweaver is credited in the README and on the mod page.
