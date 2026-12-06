@@ -1,0 +1,40 @@
+FormKey: 000807:PortalSpheresTest.esp
+EditorID: PST_Archer
+Configuration:
+  Flags:
+  - AutoCalcStats
+  StaminaOffset: 500
+  Level:
+    MutagenObjectType: NpcLevel
+    Level: 20
+  CalcMinLevel: 20
+  CalcMaxLevel: 20
+  TemplateFlags:
+  - Traits
+  HealthOffset: 1500
+Factions:
+- Faction: 01BCC0:Skyrim.esm
+  Fluff: 0x000000
+Voice: 013AD2:Skyrim.esm
+Template: 0457FC:Skyrim.esm
+Race: 013749:Skyrim.esm
+Items:
+- Item:
+    Item: 01397D:Skyrim.esm
+    Count: 500
+- Item:
+    Item: 03B562:Skyrim.esm
+    Count: 1
+AIData:
+  Aggression: VeryAggressive
+  Confidence: Foolhardy
+  EnergyLevel: 50
+  Assistance: HelpsFriendsAndAllies
+Class: 015BE7:Skyrim.esm
+Name:
+  TargetLanguage: English
+  Value: Test Archer
+CombatStyle: 03BE1D:Skyrim.esm
+Height: 1
+Weight: 50
+DefaultOutfit: 01E608:Skyrim.esm

@@ -1,0 +1,8 @@
+FormKey: 000806:PortalSpheres.esp
+EditorID: PS_PortalSphereBlue
+ObjectBounds:
+  First: -63, -63, -63
+  Second: 63, 63, 63
+Model:
+  File: PortalSpheres\PortalSphereBlue.nif
+Flags: []

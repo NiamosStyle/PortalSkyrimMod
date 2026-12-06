@@ -1,0 +1,21 @@
+FormKey: 00088F:PortalSpheres.esp
+EditorID: PS_ImmersiveSicknessEffect
+Name:
+  TargetLanguage: English
+  Value: Spot Sickness
+Flags:
+- NoDuration
+- NoMagnitude
+- NoArea
+- HideInUI
+- Painless
+- NoDeathDispel
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+DualCastScale: 1
+CastingSoundLevel: Silent
+Sounds: []
+Description:
+  TargetLanguage: English
+  Value: ''

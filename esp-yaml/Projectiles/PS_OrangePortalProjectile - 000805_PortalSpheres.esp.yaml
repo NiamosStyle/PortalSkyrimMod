@@ -1,0 +1,19 @@
+FormKey: 000805:PortalSpheres.esp
+EditorID: PS_OrangePortalProjectile
+ObjectBounds:
+  First: -30, -191, -25
+  Second: 31, 40, 24
+Model:
+  File: Magic\FireBoltProjectile.nif
+Flags:
+- PassThroughSmallTransparent
+Type: Missile
+Speed: 5000
+Range: 4200
+Light: 03BA90:Skyrim.esm
+Sound: 03C8FE:Skyrim.esm
+FadeDuration: 0.5
+CollisionRadius: 10
+RelaunchInterval: 0.25
+MuzzleFlashModel: ''
+SoundLevel: 1

@@ -1,0 +1,18 @@
+FormKey: 000872:PortalSpheres.esp
+EditorID: PS_PortalTrapMouthProjectile
+ObjectBounds:
+  First: -246, -259, 0
+  Second: 246, 259, 43
+Model:
+  File: Magic\LightSpellProjectile.nif
+Flags:
+- PassThroughSmallTransparent
+Type: Missile
+Speed: 5000
+Range: 4200
+Light: 03BA90:Skyrim.esm
+FadeDuration: 0.5
+CollisionRadius: 10
+RelaunchInterval: 0.25
+MuzzleFlashModel: ''
+SoundLevel: 1

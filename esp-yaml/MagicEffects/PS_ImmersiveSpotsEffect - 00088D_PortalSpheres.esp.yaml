@@ -1,0 +1,23 @@
+FormKey: 00088D:PortalSpheres.esp
+EditorID: PS_ImmersiveSpotsEffect
+Name:
+  TargetLanguage: English
+  Value: Spot Form
+Flags:
+- NoDuration
+- NoMagnitude
+- NoArea
+- FXPersist
+- HideInUI
+- Painless
+- NoDeathDispel
+HitShader: 00088C:PortalSpheres.esp
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+DualCastScale: 1
+CastingSoundLevel: Silent
+Sounds: []
+Description:
+  TargetLanguage: English
+  Value: ''

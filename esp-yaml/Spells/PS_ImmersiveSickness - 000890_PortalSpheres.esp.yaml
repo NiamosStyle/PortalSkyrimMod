@@ -1,0 +1,14 @@
+FormKey: 000890:PortalSpheres.esp
+EditorID: PS_ImmersiveSickness
+Name:
+  TargetLanguage: English
+  Value: Spot Sickness
+Description:
+  TargetLanguage: English
+  Value: ''
+Flags:
+- ManualCostCalc
+Type: Disease
+Effects:
+- BaseEffect: 00088F:PortalSpheres.esp
+  Data: {}

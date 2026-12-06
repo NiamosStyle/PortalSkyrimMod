@@ -1,0 +1,8 @@
+FormKey: 000877:PortalSpheres.esp
+EditorID: PS_PortalTrapTailFX
+ObjectBounds:
+  First: -42, -42, 0
+  Second: 42, 42, 13
+Model:
+  File: PortalSpheres\TrapTailFX.nif
+Flags: []

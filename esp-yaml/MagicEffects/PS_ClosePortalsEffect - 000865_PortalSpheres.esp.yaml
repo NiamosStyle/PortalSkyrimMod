@@ -1,0 +1,22 @@
+FormKey: 000865:PortalSpheres.esp
+EditorID: PS_ClosePortalsEffect
+Name:
+  TargetLanguage: English
+  Value: Close Portals
+Flags:
+- NoDuration
+- NoMagnitude
+- NoArea
+- Painless
+- NoHitEffect
+BaseCost: 1
+MagicSkill: Conjuration
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+CastType: FireAndForget
+SkillUsageMultiplier: 1
+DualCastScale: 1
+Description:
+  TargetLanguage: English
+  Value: 'Closes every portal you have open - the Blue and Orange portals, any runes or portal traps and a Map Portal link.'

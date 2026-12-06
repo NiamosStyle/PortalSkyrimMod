@@ -1,0 +1,32 @@
+FormKey: 000802:PortalSpheres.esp
+EditorID: PS_BluePortalEffect
+Name:
+  TargetLanguage: English
+  Value: Blue Portal
+Flags:
+- NoDuration
+- NoMagnitude
+- NoArea
+- Painless
+- NoHitEffect
+BaseCost: 1
+MagicSkill: Conjuration
+CastingLight: 041F09:Skyrim.esm
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+Projectile: 000804:PortalSpheres.esp
+CastType: FireAndForget
+TargetType: Aimed
+CastingArt: 041F08:Skyrim.esm
+SkillUsageMultiplier: 0.15
+DualCastScale: 1
+Sounds:
+- Type: Release
+  Sound: 03F37C:Skyrim.esm
+- Sound: 05A018:Skyrim.esm
+- Type: Ready
+  Sound: 03F37D:Skyrim.esm
+Description:
+  TargetLanguage: English
+  Value: Opens a blue portal where the bolt lands. Step into it to come out of the orange portal.

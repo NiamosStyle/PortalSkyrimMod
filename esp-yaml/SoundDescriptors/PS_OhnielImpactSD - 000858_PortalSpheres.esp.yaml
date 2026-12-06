@@ -1,0 +1,10 @@
+FormKey: 000858:PortalSpheres.esp
+EditorID: PS_OhnielImpactSD
+Category: 0172A1:Skyrim.esm
+SoundFiles:
+- Data\Sound\FX\NPC\Kill\Bodyfall\NPC_Kill_Bodyfall_01.wav
+- Data\Sound\FX\NPC\Kill\Bodyfall\NPC_Kill_Bodyfall_02.wav
+- Data\Sound\FX\NPC\Kill\Bodyfall\NPC_Kill_Bodyfall_03.wav
+Type: Standard
+OutputModel: 0F1B1A:Skyrim.esm
+Priority: 64

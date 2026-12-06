@@ -1,0 +1,38 @@
+FormKey: 00081D:PortalSpheres.esp
+EditorID: PS_DisarmPortalEffect
+Name:
+  TargetLanguage: English
+  Value: Disarm Portal
+Flags:
+- Hostile
+- NoDuration
+- NoArea
+- PowerAffectsMagnitude
+BaseCost: 1
+MagicSkill: Conjuration
+CastingLight: 041F09:Skyrim.esm
+MinimumSkillLevel: 50
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Disarm
+Projectile: 000863:PortalSpheres.esp
+CastType: FireAndForget
+TargetType: TargetActor
+CastingArt: 041F08:Skyrim.esm
+HitEffectArt: 0829EF:Skyrim.esm
+SkillUsageMultiplier: 1
+DualCastScale: 1
+Sounds:
+- Type: Release
+  Sound: 03F37C:Skyrim.esm
+- Sound: 05A018:Skyrim.esm
+- Type: Ready
+  Sound: 03F37D:Skyrim.esm
+Description:
+  TargetLanguage: English
+  Value: A portal opens at the hand of a target up to level <mag> and their weapon falls out of another at your feet.
+Conditions:
+- MutagenObjectType: ConditionFloat
+  Data:
+    MutagenObjectType: HasKeywordConditionData
+    Keyword: 0D205E:Skyrim.esm

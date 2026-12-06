@@ -1,0 +1,36 @@
+FormKey: 000808:PortalSpheresTest.esp
+EditorID: PST_DraugrShouter
+Configuration:
+  Flags:
+  - AutoCalcStats
+  StaminaOffset: 500
+  Level:
+    MutagenObjectType: NpcLevel
+    Level: 20
+  CalcMinLevel: 20
+  CalcMaxLevel: 20
+  TemplateFlags:
+  - Traits
+  HealthOffset: 1500
+Factions:
+- Faction: 000013:Skyrim.esm
+  Fluff: 0x000000
+- Faction: 02430D:Skyrim.esm
+  Fluff: 0x000000
+Voice: 01F1CD:Skyrim.esm
+Template: 01FB8F:Skyrim.esm
+Race: 000D53:Skyrim.esm
+ActorEffect:
+- 09DE93:Skyrim.esm
+AIData:
+  Aggression: VeryAggressive
+  Confidence: Foolhardy
+  EnergyLevel: 50
+  Assistance: HelpsFriendsAndAllies
+Class: 023C0C:Skyrim.esm
+Name:
+  TargetLanguage: English
+  Value: Test Draugr (Unrelenting Force)
+CombatStyle: 0DDDA3:Skyrim.esm
+Height: 1
+Weight: 50

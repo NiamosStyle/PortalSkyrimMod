@@ -1,0 +1,8 @@
+FormKey: 00088A:PortalSpheres.esp
+EditorID: PS_PortalTrapWispsTail
+ObjectBounds:
+  First: -128, -128, 0
+  Second: 128, 128, 12
+Model:
+  File: PortalSpheres\TrapWispsTail.nif
+Flags: []

@@ -1,0 +1,22 @@
+FormKey: 00082C:PortalSpheres.esp
+EditorID: PS_ExileMarkEffect
+Name:
+  TargetLanguage: English
+  Value: Exile Mark
+Flags:
+- NoDuration
+- NoMagnitude
+- NoArea
+- Painless
+- NoHitEffect
+BaseCost: 1
+MagicSkill: Conjuration
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+CastType: FireAndForget
+SkillUsageMultiplier: 1
+DualCastScale: 1
+Description:
+  TargetLanguage: English
+  Value: Mark this spot as the place Exile sends its targets.

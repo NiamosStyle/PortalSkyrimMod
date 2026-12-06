@@ -1,0 +1,30 @@
+FormKey: 000820:PortalSpheres.esp
+EditorID: PS_HollowBodyEffect
+Name:
+  TargetLanguage: English
+  Value: Hollow Body
+Flags:
+- NoArea
+- FXPersist
+- PowerAffectsMagnitude
+- Painless
+BaseCost: 1
+MagicSkill: Conjuration
+CastingLight: 041F09:Skyrim.esm
+HitShader: 00088B:PortalSpheres.esp
+MinimumSkillLevel: 75
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+CastType: FireAndForget
+CastingArt: 041F08:Skyrim.esm
+DualCastScale: 1
+Sounds:
+- Type: Release
+  Sound: 03F37C:Skyrim.esm
+- Sound: 05A018:Skyrim.esm
+- Type: Ready
+  Sound: 03F37D:Skyrim.esm
+Description:
+  TargetLanguage: English
+  Value: 'For <dur> seconds, portals open wherever you are struck: each melee hit has a <mag>% chance to pass through you and strike the attacker instead.'

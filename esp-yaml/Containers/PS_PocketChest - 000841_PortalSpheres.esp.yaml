@@ -1,0 +1,11 @@
+FormKey: 000841:PortalSpheres.esp
+EditorID: PS_PocketChest
+ObjectBounds:
+  First: -48, -23, 0
+  Second: 48, 26, 49
+Name:
+  TargetLanguage: English
+  Value: Portal Cache
+Model:
+  File: Clutter\Upperclass\UpperChest01.nif
+  Data: 0x0200000002000000000000009FF7B92864647300BFFA25DA17D4294264647300BFFA25DA

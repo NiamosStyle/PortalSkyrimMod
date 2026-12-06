@@ -1,0 +1,31 @@
+FormKey: 000814:PortalSpheres.esp
+EditorID: PS_ReachThroughEffect
+Name:
+  TargetLanguage: English
+  Value: Reach Through
+Flags:
+- NoDuration
+- NoMagnitude
+- NoArea
+- Painless
+- NoHitEffect
+BaseCost: 1
+MagicSkill: Conjuration
+CastingLight: 041F09:Skyrim.esm
+MinimumSkillLevel: 25
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+CastType: FireAndForget
+CastingArt: 041F08:Skyrim.esm
+SkillUsageMultiplier: 1
+DualCastScale: 1
+Sounds:
+- Type: Release
+  Sound: 03F37C:Skyrim.esm
+- Sound: 05A018:Skyrim.esm
+- Type: Ready
+  Sound: 03F37D:Skyrim.esm
+Description:
+  TargetLanguage: English
+  Value: Reach through a small portal into a locked door or chest up to 30 m away and open it. The harder the lock, the more Conjuration skill it takes; locks that need a key stay shut. Opening an owned lock is a crime if you are seen.

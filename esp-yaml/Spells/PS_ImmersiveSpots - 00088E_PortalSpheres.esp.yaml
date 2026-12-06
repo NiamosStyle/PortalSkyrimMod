@@ -1,0 +1,14 @@
+FormKey: 00088E:PortalSpheres.esp
+EditorID: PS_ImmersiveSpots
+Name:
+  TargetLanguage: English
+  Value: Spot Form
+Description:
+  TargetLanguage: English
+  Value: ''
+Flags:
+- ManualCostCalc
+Type: Ability
+Effects:
+- BaseEffect: 00088D:PortalSpheres.esp
+  Data: {}

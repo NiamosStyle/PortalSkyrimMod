@@ -1,0 +1,12 @@
+FormKey: 00080A:PortalSpheres.esp
+EditorID: PS_LongFallBootsEnchantment
+Name:
+  TargetLanguage: English
+  Value: Long Fall
+EnchantmentCost: 30
+EnchantmentAmount: 30
+EnchantType: Enchantment
+Effects:
+- BaseEffect: 000809:PortalSpheres.esp
+  Data:
+    Magnitude: 75

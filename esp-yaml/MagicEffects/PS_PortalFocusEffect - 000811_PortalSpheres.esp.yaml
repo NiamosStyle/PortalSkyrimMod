@@ -1,0 +1,22 @@
+FormKey: 000811:PortalSpheres.esp
+EditorID: PS_PortalFocusEffect
+Name:
+  TargetLanguage: English
+  Value: Portal Focus
+Flags:
+- NoDuration
+- NoMagnitude
+- NoArea
+- Painless
+- NoHitEffect
+BaseCost: 1
+MagicSkill: Conjuration
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+CastType: FireAndForget
+SkillUsageMultiplier: 1
+DualCastScale: 1
+Description:
+  TargetLanguage: English
+  Value: 'Time slows to a crawl while you place portals anywhere you can see. Left click: blue. Right click: orange. W/S or mouse wheel: further or nearer. Shout key or Esc: done. Closes by itself after a time limit.'

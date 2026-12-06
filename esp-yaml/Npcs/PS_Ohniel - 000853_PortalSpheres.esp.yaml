@@ -1,0 +1,87 @@
+FormKey: 000853:PortalSpheres.esp
+EditorID: PS_Ohniel
+Configuration:
+  Flags:
+  - Unique
+  HealthOffset: -40
+  Level:
+    MutagenObjectType: NpcLevel
+    Level: 1
+  CalcMinLevel: 1
+  CalcMaxLevel: 1
+  TemplateFlags:
+  - Traits
+Template: 0457FC:Skyrim.esm
+Race: 013749:Skyrim.esm
+Voice: 013AD2:Skyrim.esm
+Items:
+- Item:
+    Item: 000831:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 000832:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 000874:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 000875:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 000812:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 000815:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 000818:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 00081B:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 00081E:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 000821:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 000824:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 000827:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 00082A:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 00082D:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 000830:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 000866:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 00086B:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 000852:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 00080B:PortalSpheres.esp
+    Count: 1
+- Item:
+    Item: 000855:PortalSpheres.esp
+    Count: 1
+AIData:
+  Aggression: Unaggressive
+  Confidence: Cowardly
+Class: 01CE14:Skyrim.esm
+Name:
+  TargetLanguage: English
+  Value: Ohniel
+DefaultOutfit: 000854:PortalSpheres.esp
+Height: 1
+Weight: 50

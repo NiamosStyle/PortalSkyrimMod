@@ -1,0 +1,16 @@
+FormKey: 000808:PortalSpheres.esp
+EditorID: PS_LongFallBootsPerk
+Name:
+  TargetLanguage: English
+  Value: Long Fall Boots
+Description:
+  TargetLanguage: English
+  Value: Falling damage is reduced while wearing the Long Fall Boots.
+NumRanks: 1
+Playable: True
+Effects:
+- MutagenObjectType: PerkEntryPointModifyValue
+  EntryPoint: ModFallingDamage
+  PerkConditionTabCount: 1
+  Modification: Multiply
+  Value: 0.25

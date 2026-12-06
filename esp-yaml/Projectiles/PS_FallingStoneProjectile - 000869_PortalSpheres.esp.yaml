@@ -1,0 +1,18 @@
+FormKey: 000869:PortalSpheres.esp
+EditorID: PS_FallingStoneProjectile
+ObjectBounds:
+  First: -246, -259, 0
+  Second: 246, 259, 43
+Model:
+  File: Magic\LightSpellProjectile.nif
+Flags:
+- PassThroughSmallTransparent
+Type: Missile
+Speed: 3500
+Range: 2100
+Light: 03BA90:Skyrim.esm
+FadeDuration: 0.5
+CollisionRadius: 10
+RelaunchInterval: 0.25
+MuzzleFlashModel: ''
+SoundLevel: 1

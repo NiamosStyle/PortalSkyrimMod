@@ -1,0 +1,35 @@
+FormKey: 000801:PortalSpheresTest.esp
+EditorID: PST_FrostbiteMage
+Configuration:
+  Flags:
+  - AutoCalcStats
+  MagickaOffset: 3000
+  Level:
+    MutagenObjectType: NpcLevel
+    Level: 20
+  CalcMinLevel: 20
+  CalcMaxLevel: 20
+  TemplateFlags:
+  - Traits
+  HealthOffset: 1500
+Factions:
+- Faction: 026724:Skyrim.esm
+  Fluff: 0x000000
+Voice: 013AD2:Skyrim.esm
+Template: 0457FC:Skyrim.esm
+Race: 013749:Skyrim.esm
+ActorEffect:
+- 02B96B:Skyrim.esm
+AIData:
+  Aggression: VeryAggressive
+  Confidence: Foolhardy
+  EnergyLevel: 50
+  Assistance: HelpsFriendsAndAllies
+Class: 01317A:Skyrim.esm
+Name:
+  TargetLanguage: English
+  Value: Test Mage (Frostbite)
+CombatStyle: 044CD0:Skyrim.esm
+Height: 1
+Weight: 50
+DefaultOutfit: 044CD5:Skyrim.esm

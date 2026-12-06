@@ -1,0 +1,32 @@
+FormKey: 000870:PortalSpheres.esp
+EditorID: PS_PortalTrapMouthEffect
+Name:
+  TargetLanguage: English
+  Value: 'Portal Trap: Mouth'
+Flags:
+- NoDuration
+- NoMagnitude
+- NoArea
+- Painless
+- NoHitEffect
+BaseCost: 1
+MagicSkill: Conjuration
+CastingLight: 041F09:Skyrim.esm
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+Projectile: 000872:PortalSpheres.esp
+CastType: FireAndForget
+TargetType: Aimed
+CastingArt: 041F08:Skyrim.esm
+SkillUsageMultiplier: 0.15
+DualCastScale: 1
+Sounds:
+- Type: Release
+  Sound: 03F37C:Skyrim.esm
+- Sound: 05A018:Skyrim.esm
+- Type: Ready
+  Sound: 03F37D:Skyrim.esm
+Description:
+  TargetLanguage: English
+  Value: Lays the Mouth of a portal trap flat on the floor, wall or ceiling the bolt hits. Whoever touches it comes out of the Tail. It is the way in only.

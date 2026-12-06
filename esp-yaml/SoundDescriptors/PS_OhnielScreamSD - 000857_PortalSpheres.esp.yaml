@@ -1,0 +1,8 @@
+FormKey: 000857:PortalSpheres.esp
+EditorID: PS_OhnielScreamSD
+Category: 0876BB:Skyrim.esm
+SoundFiles:
+- Data\Sound\FX\PortalSpheres\OhnielScream.xwm
+Type: Standard
+OutputModel: 081970:Skyrim.esm
+Priority: 100

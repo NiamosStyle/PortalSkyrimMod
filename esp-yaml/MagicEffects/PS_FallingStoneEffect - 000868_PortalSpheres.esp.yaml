@@ -1,0 +1,30 @@
+FormKey: 000868:PortalSpheres.esp
+EditorID: PS_FallingStoneEffect
+Name:
+  TargetLanguage: English
+  Value: Falling Stone
+Flags:
+- NoDuration
+- NoArea
+BaseCost: 1
+MagicSkill: Conjuration
+CastingLight: 041F09:Skyrim.esm
+MinimumSkillLevel: 25
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+Projectile: 000869:PortalSpheres.esp
+CastType: FireAndForget
+TargetType: TargetActor
+CastingArt: 041F08:Skyrim.esm
+SkillUsageMultiplier: 0
+DualCastScale: 1
+Sounds:
+- Type: Release
+  Sound: 03F37C:Skyrim.esm
+- Sound: 05A018:Skyrim.esm
+- Type: Ready
+  Sound: 03F37D:Skyrim.esm
+Description:
+  TargetLanguage: English
+  Value: A small portal opens above the target and a heavy stone falls through it for <mag> damage. A target that moves out from under it is missed.

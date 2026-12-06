@@ -1,0 +1,22 @@
+FormKey: 000809:PortalSpheres.esp
+EditorID: PS_LongFallBootsEffect
+Name:
+  TargetLanguage: English
+  Value: Long Fall
+Flags:
+- NoDuration
+- NoArea
+- Painless
+- NoDeathDispel
+BaseCost: 1
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+SkillUsageMultiplier: 1
+DualCastScale: 1
+PerkToApply: 000808:PortalSpheres.esp
+CastingSoundLevel: Silent
+Sounds: []
+Description:
+  TargetLanguage: English
+  Value: Falling damage is reduced by <mag>%.

@@ -1,0 +1,23 @@
+FormKey: 00086D:PortalSpheres.esp
+EditorID: PS_FallingStoneStrikeEffect
+Name:
+  TargetLanguage: English
+  Value: Falling Stone Strike
+Flags:
+- Hostile
+- Detrimental
+- NoDuration
+- NoArea
+BaseCost: 1
+MagicSkill: Conjuration
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: ValueModifier
+  ActorValue: Health
+CastType: FireAndForget
+TargetType: TargetActor
+SkillUsageMultiplier: 0
+DualCastScale: 1
+Description:
+  TargetLanguage: English
+  Value: The plugin casts this on the target when a Falling Stone strikes, so the engine itself deals the damage and treats the hit as an attack by you (assault, aggression, kill credit), the way it does for Flames.

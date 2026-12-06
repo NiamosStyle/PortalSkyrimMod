@@ -1,0 +1,30 @@
+FormKey: 000823:PortalSpheres.esp
+EditorID: PS_ExileEffect
+Name:
+  TargetLanguage: English
+  Value: Exile
+Flags:
+- Hostile
+- NoDuration
+- NoArea
+BaseCost: 1
+MagicSkill: Conjuration
+CastingLight: 041F09:Skyrim.esm
+MinimumSkillLevel: 75
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+CastType: FireAndForget
+TargetType: TargetActor
+CastingArt: 041F08:Skyrim.esm
+SkillUsageMultiplier: 1
+DualCastScale: 1
+Sounds:
+- Type: Release
+  Sound: 03F37C:Skyrim.esm
+- Sound: 05A018:Skyrim.esm
+- Type: Ready
+  Sound: 03F37D:Skyrim.esm
+Description:
+  TargetLanguage: English
+  Value: Drop a target up to level <mag> through a portal to your Exile Mark. Essential and quest-bound people cannot be sent.

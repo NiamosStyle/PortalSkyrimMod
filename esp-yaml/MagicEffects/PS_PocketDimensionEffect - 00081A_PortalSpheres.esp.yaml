@@ -1,0 +1,22 @@
+FormKey: 00081A:PortalSpheres.esp
+EditorID: PS_PocketDimensionEffect
+Name:
+  TargetLanguage: English
+  Value: Portal Cache
+Flags:
+- NoDuration
+- NoMagnitude
+- NoArea
+- Painless
+- NoHitEffect
+BaseCost: 1
+MagicSkill: Conjuration
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+CastType: FireAndForget
+SkillUsageMultiplier: 1
+DualCastScale: 1
+Description:
+  TargetLanguage: English
+  Value: 'Open your portal cache: a private chest you can reach from anywhere.'

@@ -1,0 +1,8 @@
+FormKey: 000888:PortalSpheres.esp
+EditorID: PS_PortalTrapWispsFrost
+ObjectBounds:
+  First: -128, -128, 0
+  Second: 128, 128, 12
+Model:
+  File: PortalSpheres\TrapWispsFrost.nif
+Flags: []

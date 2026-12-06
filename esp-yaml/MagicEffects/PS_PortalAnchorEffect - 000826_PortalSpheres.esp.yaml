@@ -1,0 +1,22 @@
+FormKey: 000826:PortalSpheres.esp
+EditorID: PS_PortalAnchorEffect
+Name:
+  TargetLanguage: English
+  Value: Portal Anchor
+Flags:
+- NoDuration
+- NoMagnitude
+- NoArea
+- Painless
+- NoHitEffect
+BaseCost: 1
+MagicSkill: Conjuration
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+CastType: FireAndForget
+SkillUsageMultiplier: 1
+DualCastScale: 1
+Description:
+  TargetLanguage: English
+  Value: Mark this spot as your anchor. Return to Anchor brings you back here.

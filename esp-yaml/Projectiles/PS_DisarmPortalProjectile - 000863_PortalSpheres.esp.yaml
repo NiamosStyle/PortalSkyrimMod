@@ -1,0 +1,20 @@
+FormKey: 000863:PortalSpheres.esp
+EditorID: PS_DisarmPortalProjectile
+ObjectBounds:
+  First: -44, -12, -46
+  Second: 44, 17, 21
+Model:
+  File: Magic\VoiceDisarmProject01.nif
+Flags:
+- PassThroughSmallTransparent
+Type: Cone
+Speed: 1024
+Range: 2100
+Light: 038C1C:Skyrim.esm
+FadeDuration: 0.5
+ImpactForce: 10
+ConeSpread: 15
+CollisionRadius: 16
+RelaunchInterval: 0.25
+MuzzleFlashModel: ''
+SoundLevel: 1

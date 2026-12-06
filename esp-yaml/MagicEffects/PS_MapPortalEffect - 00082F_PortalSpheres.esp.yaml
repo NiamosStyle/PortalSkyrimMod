@@ -1,0 +1,22 @@
+FormKey: 00082F:PortalSpheres.esp
+EditorID: PS_MapPortalEffect
+Name:
+  TargetLanguage: English
+  Value: Map Portal
+Flags:
+- NoDuration
+- NoMagnitude
+- NoArea
+- Painless
+- NoHitEffect
+BaseCost: 1
+MagicSkill: Conjuration
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+CastType: FireAndForget
+SkillUsageMultiplier: 1
+DualCastScale: 1
+Description:
+  TargetLanguage: English
+  Value: 'Opens the map. Place a custom marker and close the map: a portal to that spot opens in front of you.'

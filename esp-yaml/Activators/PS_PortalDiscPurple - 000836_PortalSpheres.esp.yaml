@@ -1,0 +1,8 @@
+FormKey: 000836:PortalSpheres.esp
+EditorID: PS_PortalDiscPurple
+ObjectBounds:
+  First: -63, -63, -63
+  Second: 63, 63, 63
+Model:
+  File: PortalSpheres\PortalDiscPurple.nif
+Flags: []

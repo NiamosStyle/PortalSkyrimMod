@@ -1,0 +1,16 @@
+FormKey: 000864:PortalSpheres.esp
+EditorID: PS_ClosePortals
+Name:
+  TargetLanguage: English
+  Value: Close Portals
+MenuDisplayObject: 0435A5:Skyrim.esm
+EquipmentType: 025BEE:Skyrim.esm
+Description:
+  TargetLanguage: English
+  Value: ''
+Type: LesserPower
+ChargeTime: 0.5
+CastType: FireAndForget
+Effects:
+- BaseEffect: 000865:PortalSpheres.esp
+  Data: {}

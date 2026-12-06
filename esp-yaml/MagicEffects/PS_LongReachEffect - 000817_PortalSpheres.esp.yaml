@@ -1,0 +1,32 @@
+FormKey: 000817:PortalSpheres.esp
+EditorID: PS_LongReachEffect
+Name:
+  TargetLanguage: English
+  Value: Long Reach
+Flags:
+- NoDuration
+- NoMagnitude
+- NoArea
+- Painless
+- NoHitEffect
+BaseCost: 1
+MagicSkill: Conjuration
+CastingLight: 041F09:Skyrim.esm
+MinimumSkillLevel: 25
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
+  Type: Script
+CastType: FireAndForget
+CastingSoundLevel: Silent
+CastingArt: 041F08:Skyrim.esm
+SkillUsageMultiplier: 1
+DualCastScale: 1
+Sounds:
+- Type: Release
+  Sound: 03F37C:Skyrim.esm
+- Sound: 05A018:Skyrim.esm
+- Type: Ready
+  Sound: 03F37D:Skyrim.esm
+Description:
+  TargetLanguage: English
+  Value: 'Reach through a small portal to use something up to 30 m away: pull a lever, open a door or chest, search a body, or take an item straight into your pack. While sneaking, you can also pick the pocket of someone who is not hostile. Taking what is not yours is still theft.'

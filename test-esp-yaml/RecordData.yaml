@@ -1,0 +1,15 @@
+SpriggitSource:
+  PackageName: Spriggit.Yaml.Skyrim
+  Version: 0.41
+ModKey: PortalSpheresTest.esp
+GameRelease: SkyrimSE
+ModHeader:
+  Flags:
+  - Small
+  Stats:
+    Version: 1.7
+  Author: NiamosStyle
+  Description: Portal Spheres TEST ONLY - attackers for the Reflection Ward test harness. Never ship.
+  MasterReferences:
+  - Master: Skyrim.esm
+    FileSize: 0

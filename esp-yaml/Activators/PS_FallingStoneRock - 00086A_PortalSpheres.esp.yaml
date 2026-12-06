@@ -1,0 +1,8 @@
+FormKey: 00086A:PortalSpheres.esp
+EditorID: PS_FallingStoneRock
+ObjectBounds:
+  First: -47, -67, -57
+  Second: 38, 62, 57
+Model:
+  File: PortalSpheres\FallingStone.nif
+Flags: []
