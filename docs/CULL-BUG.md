@@ -4,6 +4,11 @@ Status: **OPEN, not reproducible on demand.** A test build is deployed (uncommit
 file is everything a future session needs to pick it up. Evidence: `research/cull-bug-2026-11-29/` and
 `research/cull-bug-2026-11-30/` (the second has the full raw dumps 001 + 002, the log, the INI and both screenshots).
 
+**Evidence kept (2026-12-05):** on the dev machine only, in the old private copy's `research/cull-bug-*` folders. The
+Nov 29-30 folders keep their logs, text dumps and PNG previews; their raw target dumps (.bin/.q, 4.2 GB) were deleted
+after the findings below were written down. `research/cull-bug-2026-12-03-1.6.1170/` (a real sighting on 1.6.1170, with
+the per-draw traces) is kept whole and has **not been analysed yet**: start there.
+
 ## Test tools: the hidden switch (2026-12-05, in the released DLL)
 
 The test tools below ship in the release but are **off** for everyone. To turn them on, create
