@@ -190,8 +190,6 @@ namespace ps::Menu
 			Slider("Shimmer colour fringe", &g_draft.shimmerFringe, 0.0f, 1.0f, "%.2f", "A faint rainbow edge along the ripples. 0 = none.");
 			Slider("Glass glint", &g_draft.seeThroughGlint, 0.0f, 2.0f, "%.2f", "The shine high on a see-through ball (painted on, not the real sun). 0 = none, 1.2 = the old bright spot.");
 			Slider("Sun glint", &g_draft.seeThroughSunGlint, 0.0f, 3.0f, "%.2f", "The real sun shining on a see-through ball: follows the sun, fades with clouds, none at night or indoors. 0 = off.");
-			Check("Take turns (one picture per frame)", &g_draft.seeThroughAlternate,
-				"With both balls on screen, each ball's picture is made every other frame, in turn. Fixes trees and ground going missing in one ball, and halves the cost. Applies at once.");
 			// Without Community Shaders the fog is never applied (View), so the box is greyed out rather than showing a tick
 			// that does nothing (user, 2026-12-03); the setting itself is kept for when CS is back.
 			{
@@ -204,10 +202,13 @@ namespace ps::Menu
 			}
 			Check("Tunnel: a portal inside a portal", &g_draft.seeThroughTunnel,
 				"The other portal, seen inside a portal, is a see-through ball too and shows your previous frame, so two portals facing each other make a tunnel. Applies at once.");
-			Check("See-through debug marks", &g_draft.seeThroughDebug,
-				"Diagnostics for screenshots. Yellow frame: the area the ball's picture was rendered for. Red: the ball looks outside that area. Green: nothing was drawn there. Also logs both cameras once a second. Applies at once.");
 			Check("See through portals (restart)", &g_draft.seeThrough,
 				"Look into a portal and see the other side. The world is drawn a second time, which costs framerate while a portal is in view. Takes effect after restarting the game.");
+			ui::SeparatorText("Bug testing: DO NOT TOUCH UNLESS YOU KNOW WHAT YOU ARE DOING");
+			Check("Take turns (one picture per frame)", &g_draft.seeThroughAlternate,
+				"With both balls on screen, each ball's picture is made every other frame, in turn. Fixes trees and ground going missing in one ball, and halves the cost. Leave it on: off brings the bug back. Applies at once.");
+			Check("See-through debug marks", &g_draft.seeThroughDebug,
+				"Diagnostics for screenshots. Yellow frame: the area the ball's picture was rendered for. Red: the ball looks outside that area. Green: nothing was drawn there. Also logs both cameras once a second. Applies at once.");
 			Check("Debug log", &g_draft.debug, "Log every placement, teleport and velocity change to SKSE/PortalSpheres.log.");
 			ui::Spacing();
 			if (ui::Button("Reset all settings to defaults")) {

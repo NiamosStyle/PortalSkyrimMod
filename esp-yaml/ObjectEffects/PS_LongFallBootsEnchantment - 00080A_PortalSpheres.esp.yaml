@@ -9,4 +9,4 @@ EnchantType: Enchantment
 Effects:
 - BaseEffect: 000809:PortalSpheres.esp
   Data:
-    Magnitude: 75
+    Magnitude: 99

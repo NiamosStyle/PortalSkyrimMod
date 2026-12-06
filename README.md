@@ -1,12 +1,12 @@
 # Portal Spheres
 
 Two Novice Conjuration spells, **Blue Portal** and **Orange Portal**. Each fires a fast bolt that
-opens a floating, non-solid sphere (about 1.8 m across) where it lands. When both are open, the
+opens a floating, non-solid sphere where it lands (you enter it within 1.63 m of its centre). When both are open, the
 player, enemies, arrows and magic projectiles that enter one come out of the other, with their
 velocity rotated from the entry sphere's frame into the exit sphere's frame. The spheres use the
 vanilla Conjuration summon flame, re-coloured blue and orange.
 
-Also: **Long Fall Boots**, a pair of heavy armor boots (Dwarven Boots stats) that cut fall damage by 75 % while worn (player
+Also: **Long Fall Boots**, a pair of heavy armor boots (Dwarven Boots stats) that cut fall damage by 99 % while worn (player
 and NPCs), portal flights included. See [Long Fall Boots](#long-fall-boots).
 
 And the **Spot powers** (as in the Spider-Man villain): Portal Focus (slowed time while you place
@@ -157,17 +157,17 @@ QTR-Modding/SKSE-Menu-Framework-3-Example (LGPL-2.1) in `extern/SKSEMenuFramewor
 | `MaxExitSpeed` | 60 | m/s cap on exit speed (player, NPCs **and** projectiles) |
 | `ReentryCooldown` | 0.5 | s before the same actor/projectile can use a sphere again |
 | `MaxRange` | 60 | m the bolt flies before opening a sphere in open air (overrides the ESP) |
-| `SphereRadius` | 0.9 | m, entry-detection radius |
-| `VisualScale` | 0.75 | size of the flame visual only |
+| `SphereRadius` | 1.63 | m, entry-detection radius |
+| `VisualScale` | 0.5 | size of the flame visual only |
 | `Debug` | false | log placement, pairing, every teleport and velocity transform (info level) |
 | `AffectNPCs` / `AffectProjectiles` | true | master switches; the player is always affected |
 | `PhotoMode` | false | `[Who]` section. For screenshots: nothing goes through the spheres (walk into one and stay inside it); portals still open and show the other side |
-| `SkipDead`, `SkipEssential`, `SkipFollowers`, `SkipParalyzed`, `SkipInScene`, `SkipMounted` | true | NPC skip rules. Kill-moves are always skipped. `SkipMounted` also covers you on a horse |
+| `SkipEssential`, `SkipFollowers`, `SkipInScene`, `SkipMounted` | true | NPC skip rules (`SkipDead` and `SkipParalyzed` default to false: corpses and paralysed actors go through). Kill-moves are always skipped. `SkipMounted` also covers you on a horse |
 | `ExitStraightOut` | false | leave straight out of the exit sphere at the entry speed, whatever the entry direction |
 | `FloorKeepsCompass` | true | floor and ceiling spheres keep your compass heading and are treated as flat (see *Momentum rule*); false = the v1 rule |
 | `MinOutwardSpeed` | 0 | m/s minimum speed away from the exit sphere (0 = off) |
 | `NoBounceTime` | 0 | s during which re-entering the sphere you just left does nothing (0 = off) |
-| `LongFallBootsReduction` | 75 | `[Boots]` section. % of fall damage the Long Fall Boots remove while worn (0–100; 100 = none taken). Also a slider on the menu's Tuning page |
+| `LongFallBootsReduction` | 99 | `[Boots]` section. % of fall damage the Long Fall Boots remove while worn (0–100; 100 = none taken). Also a slider on the menu's Tuning page |
 
 With `ExitStraightOut`, `MinOutwardSpeed` and `NoBounceTime` at their defaults, behaviour is the
 flat-portal rule below. Either outward option also turns you to face out of a wall exit. The exit maths is
@@ -185,9 +185,9 @@ Log: `Documents/My Games/Skyrim Special Edition/SKSE/PortalSpheres.log` (warning
 | 802/803 | MGEF | PS_*PortalEffect | Conjuration, Novice (0), **Script archetype, no script**, no damage; casting art/sounds from vanilla Magelight |
 | 804/805 | PROJ | PS_*PortalProjectile | Missile, speed 5000 (~71 m/s), **gravity 0**, range 4200 (60 m), no explosion; Magelight / Firebolt models |
 | 806/807 | ACTI | PS_PortalSphere* | No name (no activation prompt), no collision, looping summon-flame NIF |
-| 808 | PERK | PS_LongFallBootsPerk | Entry point **Mod Falling Damage**, Multiply Value **0.25** (the INI value overrides it at load) |
+| 808 | PERK | PS_LongFallBootsPerk | Entry point **Mod Falling Damage**, Multiply Value **0.01** (the INI value overrides it at load) |
 | 809 | MGEF | PS_LongFallBootsEffect | "Long Fall": constant effect, self, Script archetype with no script, **Perk to Apply** = 808 |
-| 80A | ENCH | PS_LongFallBootsEnchantment | Constant armor enchantment, effect 809 at magnitude 75 (shown as "reduced by 75%") |
+| 80A | ENCH | PS_LongFallBootsEnchantment | Constant armor enchantment, effect 809 at magnitude 99 (shown as "reduced by 99%") |
 | 80B | ARMO | PS_LongFallBoots | "Long Fall Boots": vanilla Dwarven Boots mesh + armature, **heavy armor**, armor 13, weight 10, value 85 (as vanilla Dwarven Boots) |
 | 810–830 | SPEL/MGEF/BOOK | PS_PortalFocus … PS_MapPortal | The Spot powers: one spell or lesser power, one Script-archetype effect (no script) and one tome each. See [Spot powers](#spot-powers) |
 | 831–832 | BOOK | PS_SpellTomeBluePortal / Orange | Tomes for the two portal spells |
@@ -272,7 +272,7 @@ and kept upright (yaw only).
 
 ## Long Fall Boots
 
-Boots that reduce **fall damage by 75 %** while worn, for the player and for NPCs. Console
+Boots that reduce **fall damage by 99 %** while worn, for the player and for NPCs. Console
 only for now: no leveled lists, vendors, crafting or world placement.
 
 **Getting them.** `PortalSpheres.esp` is a light (ESL) plugin, so its form IDs are
@@ -299,15 +299,15 @@ if wearing all Heavy Armor": Multiply Value 0.5). The boots carry a constant-eff
 whose magic effect applies a perk through its **Perk to Apply** field. Vanilla gives items perks the
 same way: the Hunter quest amulet `dunHunterQstEnchAmulet` → `dunHunterQSTAmuletEffect` →
 `dunHunterQstPerk`, and NPC ghosts get `ghostHalfDamagePerk` through `ghostHalfDamageEffect`. That
-perk multiplies fall damage by 0.25. The engine applies it on every landing, from its own fall
+perk multiplies fall damage by 0.01. The engine applies it on every landing, from its own fall
 calculation, so it composes with the portals without special code. A portal transit resets the fall
 start to the exit, and a flight's fall start follows its apex (see *Fall damage* below). Whatever
-damage that landing does, the boots take 75 % off. Taking the boots off removes the effect and the
+damage that landing does, the boots take 99 % off. Taking the boots off removes the effect and the
 perk with it.
 
 The plugin is only needed for the setting. At load (and on every menu change) it writes
 `LongFallBootsReduction` into the perk entry's multiplier (`1 − %/100`) and into the enchantment's
-magnitude, so the item card shows the right number. Without the DLL, the ESP's own 75 % still
+magnitude, so the item card shows the right number. Without the DLL, the ESP's own 99 % still
 works. With `Debug = true` it also logs every landing of 3 m or more by the player and nearby
 NPCs (see `docs/TESTING.md`, step 9).
 

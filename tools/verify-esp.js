@@ -27,17 +27,17 @@ const EXPECT = [
     [P('DATA', 'Range')]: '4200.000000' }],
   [0x806, 'ACTI', { EDID: 'PS_PortalSphereBlue', [P('Model', 'MODL')]: 'PortalSpheres' + B + 'PortalSphereBlue.nif', FULL: '<missing>' }],
   [0x807, 'ACTI', { EDID: 'PS_PortalSphereOrange', [P('Model', 'MODL')]: 'PortalSpheres' + B + 'PortalSphereOrange.nif', FULL: '<missing>' }],
-  // Long Fall Boots: ARMO -> ENCH (constant) -> MGEF (Perk to Apply) -> PERK (Mod Falling Damage x0.25).
+  // Long Fall Boots: ARMO -> ENCH (constant) -> MGEF (Perk to Apply) -> PERK (Mod Falling Damage x0.01 = 99 %).
   // Same shape as vanilla dunHunterQstEnchAmulet / dunHunterQSTAmuletEffect, entry point as vanilla Cushioned.
   [0x808, 'PERK', { EDID: 'PS_LongFallBootsPerk', FULL: 'Long Fall Boots',
     [P('Effects', '[0]', 'DATA', 'Entry Point', 'Entry Point')]: 'Mod Falling Damage',
     [P('Effects', '[0]', 'DATA', 'Entry Point', 'Function')]: 'Multiply Value',
-    [P('Effects', '[0]', 'Function Parameters', 'EPFD', 'Float')]: '0.25' }],
+    [P('Effects', '[0]', 'Function Parameters', 'EPFD', 'Float')]: '0.01' }],
   [0x809, 'MGEF', { EDID: 'PS_LongFallBootsEffect', [P(D, 'Archtype')]: 'Script', [P(D, 'Casting Type')]: 'Constant Effect',
     [P(D, 'Delivery')]: 'Self', [P(D, 'Perk to Apply')]: 'PS_LongFallBootsPerk', DNAM: '<mag>%' }],
   [0x80A, 'ENCH', { EDID: 'PS_LongFallBootsEnchantment', [P('ENIT', 'Cast Type')]: 'Constant Effect', [P('ENIT', 'Target Type')]: 'Self',
     [P('ENIT', 'Enchant Type')]: 'Enchantment', [P('Effects', '[0]', 'EFID')]: 'PS_LongFallBootsEffect',
-    [P('Effects', '[0]', 'EFIT', 'Magnitude')]: '75.0' }],
+    [P('Effects', '[0]', 'EFIT', 'Magnitude')]: '99.0' }],
   [0x80B, 'ARMO', { EDID: 'PS_LongFallBoots', FULL: 'Long Fall Boots', EITM: 'PS_LongFallBootsEnchantment',
     [P('Male world model', 'MOD2')]: 'DwarvenBootsGO.nif', [P('Armature', '[0]')]: '03F7FC',
     [P('BOD2', 'Armor Type')]: 'Heavy Armor', [P('KWDA', '[0]')]: 'ArmorHeavy', [P('KWDA', '[1]')]: 'ArmorMaterialDwarven',

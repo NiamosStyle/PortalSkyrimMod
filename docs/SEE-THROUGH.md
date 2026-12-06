@@ -45,13 +45,13 @@ stays lined up while you turn. A ball without last frame's picture goes first. W
 every loaded-cell object (root cause still open, `docs/CULL-BUG.md`); every picture is now the first of its frame.
 Confirmed live 2026-11-30. Also halves the see-through cost. A Print Screen capture frame still makes both pictures.
 
-## Tunnel (`SeeThroughTunnel = true`, F1 switch, applies at once)
+## Tunnel (`SeeThroughTunnel`, default false since 1.0.0, F1 switch, applies at once)
 
 Sphere A, seen in the picture, is also drawn as a see-through ball. What it shows is your own view: the last finished
 frame, copied once per frame. Two portals facing each other therefore make a tunnel. Each level lags one frame, and
 the nested picture is faded (gain 0.85, rim 0.6, clamped to 4.0) so the glow does not build up to white.
 
-## Shimmer (F1 sliders, all apply at once; added 2026-11-28, user-approved defaults)
+## Shimmer (F1 sliders, all apply at once; added 2026-11-28. Shipped OFF in 1.0.0: strength 0, the user's tested values)
 
 The picture in a ball has a slow heat-haze ripple, like the time wound's warp effect but drawn by our own ball shader,
 so it bends the picture itself and shader mods (ENB, Community Shaders) can't change it. The shader reads the picture a
@@ -60,11 +60,11 @@ read slightly apart along the ripple (a faint colour fringe). The tunnel ball us
 
 | INI key (`[Tuning]`) | Default | Meaning |
 |---|---|---|
-| `ShimmerStrength` | 0.04 | push as a fraction of the ball's size; 0 = off (crystal clear) |
-| `ShimmerSpeed` | 1.0 | ripple speed |
-| `ShimmerSize` | 6 | ripples across the ball |
-| `ShimmerClearCentre` | 0.5 | 0 = even; 1 = still in the middle, strongest at the rim |
-| `ShimmerFringe` | 0.3 | colour fringe; 0 = none |
+| `ShimmerStrength` | 0 | push as a fraction of the ball's size; 0 = off (crystal clear) |
+| `ShimmerSpeed` | 0 | ripple speed |
+| `ShimmerSize` | 1 | ripples across the ball |
+| `ShimmerClearCentre` | 0 | 0 = even; 1 = still in the middle, strongest at the rim |
+| `ShimmerFringe` | 0.99 | colour fringe; 0 = none |
 
 The shader is compiled at run time (`D3DCompile`): check edits offline first with the Windows SDK's `fxc.exe`
 (`/T ps_5_0 /E PSMain`), or a typo only shows in game as balls that never draw.

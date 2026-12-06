@@ -13,4 +13,4 @@ Effects:
   EntryPoint: ModFallingDamage
   PerkConditionTabCount: 1
   Modification: Multiply
-  Value: 0.25
+  Value: 0.01

@@ -66,11 +66,11 @@ namespace ps
 			{ "SeeThroughSunGlint", &Settings::seeThroughSunGlint, "The real sun's glint on a see-through ball: where the sun really is, as bright as the weather lets it shine; none at night, indoors or under heavy cloud. 0 = off. Applies at once." },
 		};
 		constexpr BoolKey kTuningBools[] = {
-			{ "Debug", &Settings::debug, "true = log placement, pairing, every teleport and velocity transform to SKSE/PortalSpheres.log" },
+			{ "Debug", &Settings::debug, "DO NOT TOUCH UNLESS YOU KNOW WHAT YOU ARE DOING (bug testing). true = log placement, pairing, every teleport and velocity transform to SKSE/PortalSpheres.log" },
 			{ "SeeThroughDebug", &Settings::seeThroughDebug,
-				"true = see-through diagnostics: a yellow frame around the area each ball's picture was rendered for, red where a ball looks outside that area, green where the picture has nothing drawn, and the cameras logged once a second to SKSE/PortalSpheres.log. Applies at once." },
+				"DO NOT TOUCH UNLESS YOU KNOW WHAT YOU ARE DOING (bug testing). true = see-through diagnostics: a yellow frame around the area each ball's picture was rendered for, red where a ball looks outside that area, green where the picture has nothing drawn, and the cameras logged once a second to SKSE/PortalSpheres.log. Applies at once." },
 			{ "SeeThroughAlternate", &Settings::seeThroughAlternate,
-				"true = with both balls on screen, only one ball's picture is made per frame, in turn; the other shows its picture from the frame before. Fixes trees and ground going missing in one ball (docs/CULL-BUG.md) and halves the cost. Applies at once." },
+				"DO NOT TOUCH UNLESS YOU KNOW WHAT YOU ARE DOING (bug workaround: false brings the bug back). true = with both balls on screen, only one ball's picture is made per frame, in turn; the other shows its picture from the frame before. Fixes trees and ground going missing in one ball (docs/CULL-BUG.md) and halves the cost. Applies at once." },
 			{ "SeeThroughFog", &Settings::seeThroughFog,
 				"true = a portal's picture gets the same fog as the real view (distance haze, weather fog). Off = the picture is drawn without fog, as before. Needs Community Shaders: without it the picture is never fogged (the plain game's fog differs). Applies at once." },
 			{ "SeeThroughTunnel", &Settings::seeThroughTunnel,
@@ -176,17 +176,17 @@ namespace ps
 		maxRange = std::clamp(maxRange, 1.0f, 500.0f);
 		sphereRadius = std::clamp(sphereRadius, 0.1f, 10.0f);
 		visualScale = std::clamp(visualScale, 0.05f, 10.0f);
-		seeThroughBend = std::isnan(seeThroughBend) ? 0.5f : std::clamp(seeThroughBend, 0.0f, 1.0f);
-		shimmerStrength = std::isnan(shimmerStrength) ? 0.04f : std::clamp(shimmerStrength, 0.0f, 0.3f);
-		shimmerSpeed = std::isnan(shimmerSpeed) ? 1.0f : std::clamp(shimmerSpeed, 0.0f, 5.0f);
-		shimmerSize = std::isnan(shimmerSize) ? 6.0f : std::clamp(shimmerSize, 1.0f, 30.0f);
-		shimmerClearCentre = std::isnan(shimmerClearCentre) ? 0.5f : std::clamp(shimmerClearCentre, 0.0f, 1.0f);
-		shimmerFringe = std::isnan(shimmerFringe) ? 0.3f : std::clamp(shimmerFringe, 0.0f, 1.0f);
-		seeThroughGlint = std::isnan(seeThroughGlint) ? 0.0f : std::clamp(seeThroughGlint, 0.0f, 2.0f);
+		seeThroughBend = std::isnan(seeThroughBend) ? 0.2f : std::clamp(seeThroughBend, 0.0f, 1.0f);
+		shimmerStrength = std::isnan(shimmerStrength) ? 0.0f : std::clamp(shimmerStrength, 0.0f, 0.3f);
+		shimmerSpeed = std::isnan(shimmerSpeed) ? 0.0f : std::clamp(shimmerSpeed, 0.0f, 5.0f);
+		shimmerSize = std::isnan(shimmerSize) ? 1.0f : std::clamp(shimmerSize, 1.0f, 30.0f);
+		shimmerClearCentre = std::isnan(shimmerClearCentre) ? 0.0f : std::clamp(shimmerClearCentre, 0.0f, 1.0f);
+		shimmerFringe = std::isnan(shimmerFringe) ? 0.99f : std::clamp(shimmerFringe, 0.0f, 1.0f);
+		seeThroughGlint = std::isnan(seeThroughGlint) ? 0.04f : std::clamp(seeThroughGlint, 0.0f, 2.0f);
 		seeThroughSunGlint = std::isnan(seeThroughSunGlint) ? 1.2f : std::clamp(seeThroughSunGlint, 0.0f, 3.0f);
 		minOutwardSpeed = std::clamp(minOutwardSpeed, 0.0f, 100.0f);
 		noBounceTime = std::clamp(noBounceTime, 0.0f, 30.0f);
-		longFallReduction = std::isnan(longFallReduction) ? 75.0f : std::clamp(longFallReduction, 0.0f, 100.0f);
+		longFallReduction = std::isnan(longFallReduction) ? 99.0f : std::clamp(longFallReduction, 0.0f, 100.0f);
 		focusTimeScale = std::isnan(focusTimeScale) ? 0.1f : std::clamp(focusTimeScale, 0.02f, 1.0f);
 		focusMagickaPerSecond = std::clamp(focusMagickaPerSecond, 0.0f, 500.0f);
 		focusMaxSeconds = std::clamp(focusMaxSeconds, 1.0f, 300.0f);

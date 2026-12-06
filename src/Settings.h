@@ -15,22 +15,22 @@ namespace ps
 		float maxExitSpeed{ 60.0f };    // m/s
 		float reentryCooldown{ 0.5f };  // s
 		float maxRange{ 60.0f };        // m
-		float sphereRadius{ 0.9f };     // m
-		float visualScale{ 0.75f };     // reference scale applied to the sphere NIF (tuning knob)
+		float sphereRadius{ 1.63f };    // m (user's tested value, 2026-12-05)
+		float visualScale{ 0.5f };     // reference scale applied to the sphere NIF (tuning knob)
 		bool  debug{ false };
 		bool  seeThroughDebug{ false };  // draw the rendered area and mark missing pixels on the balls, log the cameras once a second; live
 		bool  seeThroughFog{ true };        // the picture gets the same fog as the real view (the engine adds fog after drawing, so pictures had none); live
 		bool  seeThroughAlternate{ true };  // both balls on screen: one picture per frame, in turn (the second picture of a frame can lose objects); live
-		bool  seeThroughTunnel{ true };  // the other portal, seen in a portal, is a see-through ball too (it shows your previous frame: a tunnel); live
+		bool  seeThroughTunnel{ false };  // the other portal, seen in a portal, is a see-through ball too (it shows your previous frame: a tunnel); live
 		bool  seeThrough{ true };      // portals show the view from the other side (a second world render); read at load (restart)
-		float seeThroughBend{ 0.5f };  // 0 = a flat window, 1 = full glass-ball refraction; live
+		float seeThroughBend{ 0.2f };  // 0 = a flat window, 1 = full glass-ball refraction; live
 		// Shimmer in the see-through picture (a heat-haze ripple, 2026-11-28); all live
-		float shimmerStrength{ 0.04f };    // how far the picture is pushed, as a fraction of the ball's size; 0 = off
-		float shimmerSpeed{ 1.0f };        // how fast the ripple moves
-		float shimmerSize{ 6.0f };         // ripples across the ball (more = finer)
-		float shimmerClearCentre{ 0.5f };  // 0 = even everywhere, 1 = still in the middle, strongest at the rim
-		float shimmerFringe{ 0.3f };       // red and blue pulled apart along the ripple (a faint colour fringe); 0 = none
-		float seeThroughGlint{ 0.0f };     // the painted glass glint on a see-through ball (was 1.2: read as sun glare; user chose 0, 2026-12-03); live
+		float shimmerStrength{ 0.0f };    // how far the picture is pushed, as a fraction of the ball's size; 0 = off
+		float shimmerSpeed{ 0.0f };        // how fast the ripple moves
+		float shimmerSize{ 1.0f };         // ripples across the ball (more = finer)
+		float shimmerClearCentre{ 0.0f };  // 0 = even everywhere, 1 = still in the middle, strongest at the rim
+		float shimmerFringe{ 0.99f };       // red and blue pulled apart along the ripple (a faint colour fringe); 0 = none
+		float seeThroughGlint{ 0.04f };    // the painted glass glint on a see-through ball (was 1.2: read as sun glare); 0.04 (user's tested value, 2026-12-05); live
 		float seeThroughSunGlint{ 1.2f };  // the REAL sun's glint: on the brightest vanilla day (SkyrimClear); x the weather's sun glare vs that day, none at night / indoors; 0 = off; live
 		bool  portalCircles{ false };  // main portals use the disc meshes (circle) instead of the spheres; read at load (restart)
 
@@ -40,10 +40,10 @@ namespace ps
 		bool affectProjectiles{ true };
 
 		// NPC skip rules (true = that kind of actor is NOT teleported)
-		bool skipDead{ true };
+		bool skipDead{ false };
 		bool skipEssential{ true };
 		bool skipFollowers{ true };
-		bool skipParalyzed{ true };
+		bool skipParalyzed{ false };
 		bool skipInScene{ true };
 		bool skipMounted{ true };  // riders and mounts, including the player on a horse
 
@@ -59,14 +59,14 @@ namespace ps
 
 		// Long Fall Boots: percent of fall damage removed while worn (0..100). Pushed into the boots'
 		// perk entry (Mod Falling Damage, Multiply Value) at load and on every change.
-		float longFallReduction{ 75.0f };
+		float longFallReduction{ 99.0f };
 
 		// Portal Focus (lesser power): slowed time while placing portals by hand
 		float focusTimeScale{ 0.1f };         // global time multiplier while open (vanilla Slow Time: 0.3 .. 0.1)
 		float focusMagickaPerSecond{ 0.0f };   // drained per REAL second while open (0 = none)
 		float focusMaxSeconds{ 30.0f }; // REAL seconds before it closes on its own
 		float focusStartDistance{ 5.0f };      // m: where the ghost sphere starts each time
-		bool  focusExitAfterBoth{ false };     // close automatically once both colours were placed this time
+		bool  focusExitAfterBoth{ true };     // close automatically once both colours were placed this time
 		float focusLookSpeed{ 1.0f };          // camera turn speed while open, relative to normal (mouse input is scaled up to undo the slow time)
 		bool  aimSlowTime{ true };             // holding a charged Blue/Orange Portal spell slows time and previews the landing (Steady Hand style)
 		float aimTimeScale{ 0.3f };            // global time multiplier while aiming
