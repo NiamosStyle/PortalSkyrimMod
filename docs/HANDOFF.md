@@ -11,6 +11,15 @@ task touches one of those areas.
 
 ## START HERE (updated 2026-11-28, end of the long session)
 
+### 2026-12-05: v1.0.0 RELEASED to this public repo (tag v1.0.0). This repo is now where all work happens.
+
+- The old private repo (`PortalSpheres-private-archive`) is frozen. Its untracked `research/cull-bug-*` captures stay there.
+- Commits and tags: as NiamosStyle, with `TZ=UTC`; check `git log --date=raw` shows `+0000` before every push.
+- Cull-bug test tools ship behind a hidden switch: `CullTests = true` in `SKSE/PortalSpheres_Test.ini` (docs/CULL-BUG.md
+  "Test tools"). Verified in game 2026-12-05: off = no extra hook, no keys, no files; on = Home modes + Print Screen capture.
+- Ohniel's scream is not in the repo: `tools/make_scream.py` rebuilds it byte-identical from the game's voice archive.
+- Next: the Nexus upload (zip = build/release DLL + data/ + the scream), then 1.5.97 testers.
+
 ### 2026-12-03: 1.6.1170 tested + fixes -- VERIFIED on 1.7.104 and COMMITTED (9b9bc18, 788df75)
 
 - **Afternoon results (1.7.104):** Z closes Focus; Map Portal landed clean 3x (not on the original rock: user counted it a pass);
