@@ -32,6 +32,13 @@ def main():
     dll = os.path.join(ROOT, "build", "release", "PortalSpheres.dll")
     if not os.path.isfile(dll):
         sys.exit("build first: build/release/PortalSpheres.dll is missing")
+    # the plugin must load on 1.5.97 too: header 1.70, new FormIDs 0x800-0xFFF (tools/check_plugin_version.py)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from check_plugin_version import check
+    problems, summary = check(os.path.join(ROOT, "data", "PortalSpheres.esp"))
+    print(summary)
+    if problems:
+        sys.exit("\n".join(problems))
 
     files = []  # (source, path in zip)
     data = os.path.join(ROOT, "data")
