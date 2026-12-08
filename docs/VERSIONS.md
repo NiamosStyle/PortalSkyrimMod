@@ -19,8 +19,8 @@ one DLL. Read-only audit; nothing below has been run on 1.5.97 or 1.6.1170 yet.
 
 | Feature | Dependency | Guard today | Risk on 1.6.1170 | Risk on 1.5.97 |
 |---|---|---|---|---|
-| **Hollow Body** (`Spot.cpp`) | `REL::ID(38627)` + call site at `+0x4A8`, bytes checked | AE only (1.5.97: off with a log line); on AE the call-site bytes decide | Runs if the call-site bytes match (likely, untested); otherwise off with a log line, no patch written | Off (safe). Needs the SE ID and SE call-site offset |
-| **See-through portals** (`View.cpp`) | 4 MinHook hooks (ids 36559, 107142, 77520, 106584) with prologue checks, plus ~21 IDs used directly (calls and globals: 77453, 77240, 77454, 77247, 70641, 106919, 106921, 106436, 106437, 411451, 411393, 390951, 388819, 388840, 388841, 388845, 414746, 77503, 411479, 77258, 411490) and engine-structure offsets (accumulator +0x10/+0x150/+0x5C, the culling context layout) | AE only (1.5.97: off with a log line, no ID looked up); prologue checks on the 4 hooks | Probably fine: same ID numbering; prologue checks refuse changed functions | Off (safe since the gate). Before it: an ID missing from the SE Address Library made CommonLib stop the game (`report_id_lookup_failure`) |
+| **Hollow Body** (`Spot.cpp`) | AE `REL::ID(38627)` / SE `REL::ID(37673)` + 4 call sites each (AE +0x194/+0x4A8/+0x517/+0x522, SE +0x185/+0x3C0/+0x429/+0x434), bytes checked per runtime | Each runtime has its own site set; the bytes decide | **PASS 2026-12-08** (34 hits, 13 passed) | **PASS 2026-12-08** (19 hits, 8 passed; 1.7.104: 20 hits, 7 passed) |
+| **See-through portals** (`View.cpp`) | 5 MinHook hooks + ~24 ids called or read, all through `Id()` (AE ids as written; the 1.5.97 id of each, matched on the code); raw offsets only into structures CommonLib lays out the same on SE and AE | Prologue checks per runtime (RenderWorld has its own 1.5.97 bytes); cull-test tools AE only | **PASS 2026-12-08** (outdoors, water) | **PASS 2026-12-08** (outdoors, water, interior; 1.7.104: outdoors, water) |
 
 ## Plan
 
@@ -39,3 +39,26 @@ one DLL. Read-only audit; nothing below has been run on 1.5.97 or 1.6.1170 yet.
 5. Mod page: a per-version feature table.
 
 The same method applies to Protean (the user's most-requested change there too).
+
+## 1.5.97 port log
+
+**2026-12-08: Hollow Body ported.** The 1.5.97 exe is encrypted on disk, so its code was read from the running game
+(`tools/re/procdump.py`, read-only; the dump stays out of the repo). `tools/re/port_func.py 38627 <dump>` translated the
+AE dispatcher's callees through CommonLib's SE/AE ID pairs and found SE id 37673: its call sequence matches the AE one
+call for call (first 18 in order). The four sites take the same arguments in the same order; only the stack slots and
+registers that set them up differ (HitData at [rsp+40h] vs 50h, weapon in r14 vs rbp, the perk call's 4th argument
+in r12 vs [rsp+30h]), so the hook code is unchanged and only the site table and check bytes are per runtime.
+Cross-check: Protean's shield hooks the same 1.5.97 hit call (+628FE0) through its own call-target scan.
+Tested in game on 1.5.97, 1.6.1170 and 1.7.104 with the same DLL.
+
+**2026-12-08: see-through ported.** Every engine id in `View.cpp` goes through `Id()`: unchanged on AE, the
+matched 1.5.97 id on SE. 17 pairs came from CommonLib (RELOCATION_ID / VariantID) and Riftweaver's 1.5.97 table
+(github.com/Realpoison707/Riftweaver-SE-1.5.97, GPL-3.0-or-later) and were each re-checked on the code; 12 were found
+here: functions by predicting the SE id from nearby known pairs and scoring instruction streams
+(`tools/re/port_ids.py near`: 77258->75472, 106584->99939, 105637->98984 all 1.00/0.93), NiNode::OnVisible by its
+vtable slot (0x34, 70307->68956), and globals by the SE instruction that stands where the AE one reads them
+(`port_ids.py data`: 411490->525009, 414746->527793, 390982->513241, 390973->513233). Weak scores were read by hand
+(77503: 1.5.97 calls lookup 75713 / build 75711 / apply 75712, AE inlines the lookup; 106436: on 1.5.97 a start +
+finish wrapper, called on its own here). The cull-test capture ids (390886, 414842, 414845) are not mapped: those
+tools refuse to start on 1.5.97. Tested in game: 1.5.97 outdoors / water / interior, 1.6.1170 and 1.7.104 outdoors /
+water, same DLL.

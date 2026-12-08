@@ -1,4 +1,5 @@
 #include "Spot.h"
+#include <span>
 
 #include "Focus.h"
 #include "Fx.h"
@@ -1657,36 +1658,49 @@ namespace ps::Spot
 
 		void InstallHitHook()
 		{
-			// AE numbering only (1.6+): ID 38627 is not this function in the 1.5.97 Address Library, and a missing ID stops
-			// the game. On AE the bytes around the call site below are the real guard (checked on 1.7.104; any other
-			// build where they differ leaves Hollow Body off). docs/VERSIONS.md.
-			if (!REL::Module::IsAE()) {
-				logger::warn("[hollow] Hollow Body needs game version 1.6 or later; it is off on {}", REL::Module::get().version().string());
+			// The same dispatcher on both runtimes: AE id 38627 (checked on 1.7.104 and 1.6.1170) and SE id 37673
+			// (1.5.97, found 2026-12-08 by matching its call sequence to the AE one with tools/re/port_func.py; the
+			// four calls below take the same arguments in the same order, only the stack slots and registers that set
+			// them up differ). The bytes around each call are the real guard: where they differ, nothing is patched.
+			// docs/VERSIONS.md.
+			struct Sites
+			{
+				std::uint64_t                  id;
+				std::size_t                    hit, riders, perk, end;
+				std::span<const std::uint8_t>  hitPrefix, hitSuffix, ridersPrefix, perkPrefix, endPrefix;
+			};
+			static constexpr std::uint8_t aeHitPre[]{ 0x48, 0x8D, 0x54, 0x24, 0x50, 0x48, 0x8B, 0xCF };
+			static constexpr std::uint8_t aeHitSuf[]{ 0xF3, 0x0F, 0x10, 0x8C, 0x24, 0xCC, 0x00, 0x00, 0x00 };
+			static constexpr std::uint8_t aeRiders[]{ 0x4C, 0x8B, 0xCF, 0x44, 0x0F, 0xB6, 0xC6, 0x48, 0x8B, 0xD5, 0x48, 0x8B, 0xCB };
+			static constexpr std::uint8_t aePerk[]{ 0x4C, 0x8B, 0x4C, 0x24, 0x30, 0x4C, 0x8B, 0xC3, 0x48, 0x8B, 0xCF };
+			static constexpr std::uint8_t aeEnd[]{ 0x48, 0x8D, 0x4C, 0x24, 0x50 };
+			// 1.5.97: HitData at [rsp+40h] (AE 50h), the weapon in r14 (AE rbp), the perk call's 4th argument in r12
+			// (AE [rsp+30h]).
+			static constexpr std::uint8_t seHitPre[]{ 0x48, 0x8D, 0x54, 0x24, 0x40, 0x48, 0x8B, 0xCF };
+			static constexpr std::uint8_t seHitSuf[]{ 0xF3, 0x0F, 0x10, 0x8C, 0x24, 0xBC, 0x00, 0x00, 0x00 };
+			static constexpr std::uint8_t seRiders[]{ 0x4C, 0x8B, 0xCF, 0x44, 0x0F, 0xB6, 0xC6, 0x49, 0x8B, 0xD6, 0x48, 0x8B, 0xCB };
+			static constexpr std::uint8_t sePerk[]{ 0x4D, 0x8B, 0xCC, 0x4C, 0x8B, 0xC3, 0x48, 0x8B, 0xCF };
+			static constexpr std::uint8_t seEnd[]{ 0x48, 0x8D, 0x4C, 0x24, 0x40 };
+			const Sites s = REL::Module::IsAE() ?
+			                    Sites{ 38627, 0x4A8, 0x194, 0x517, 0x522, aeHitPre, aeHitSuf, aeRiders, aePerk, aeEnd } :
+			                    Sites{ 37673, 0x3C0, 0x185, 0x429, 0x434, seHitPre, seHitSuf, seRiders, sePerk, seEnd };
+			auto matches = [](std::uintptr_t a_site, std::span<const std::uint8_t> a_before, std::span<const std::uint8_t> a_after) {
+				const auto* p = reinterpret_cast<const std::uint8_t*>(a_site);
+				return std::equal(a_before.begin(), a_before.end(), p - a_before.size()) && p[0] == 0xE8 &&
+				       std::equal(a_after.begin(), a_after.end(), p + 5);
+			};
+			const REL::Relocation<std::uintptr_t> dispatcher{ REL::ID(s.id) };
+			const auto                            site = dispatcher.address() + s.hit;
+			if (!matches(site, s.hitPrefix, s.hitSuffix)) {
+				logger::warn("[hollow] unexpected bytes at the hit call (id {} +{:#x}); Hollow Body is off (no patch written)", s.id, s.hit);
 				return;
 			}
-			const REL::Relocation<std::uintptr_t> dispatcher{ REL::ID(38627) };
-			const auto                            site = dispatcher.address() + 0x4A8;
-			constexpr std::array<std::uint8_t, 8> prefix{ 0x48, 0x8D, 0x54, 0x24, 0x50, 0x48, 0x8B, 0xCF };
-			constexpr std::array<std::uint8_t, 9> suffix{ 0xF3, 0x0F, 0x10, 0x8C, 0x24, 0xCC, 0x00, 0x00, 0x00 };
-			const auto*                           p = reinterpret_cast<const std::uint8_t*>(site);
-			const bool ok = std::equal(prefix.begin(), prefix.end(), p - prefix.size()) && p[0] == 0xE8 && std::equal(suffix.begin(), suffix.end(), p + 5);
-			if (!ok) {
-				logger::warn("[hollow] unexpected bytes at the hit call; Hollow Body is off (no patch written)");
-				return;
-			}
-			// The two later calls in the same dispatcher (verified bytes on 1.7.104).
-			const auto ridersSite = dispatcher.address() + 0x194;
-			constexpr std::array<std::uint8_t, 13> ridersPrefix{ 0x4C, 0x8B, 0xCF, 0x44, 0x0F, 0xB6, 0xC6, 0x48, 0x8B, 0xD5, 0x48, 0x8B, 0xCB };
-			const auto* pr = reinterpret_cast<const std::uint8_t*>(ridersSite);
-			const bool  earlyOk = std::equal(ridersPrefix.begin(), ridersPrefix.end(), pr - ridersPrefix.size()) && pr[0] == 0xE8;
-			const auto perkSite = dispatcher.address() + 0x517;
-			const auto endSite = dispatcher.address() + 0x522;
-			constexpr std::array<std::uint8_t, 11> perkPrefix{ 0x4C, 0x8B, 0x4C, 0x24, 0x30, 0x4C, 0x8B, 0xC3, 0x48, 0x8B, 0xCF };
-			constexpr std::array<std::uint8_t, 5>  endPrefix{ 0x48, 0x8D, 0x4C, 0x24, 0x50 };
-			const auto* pp = reinterpret_cast<const std::uint8_t*>(perkSite);
-			const auto* pe = reinterpret_cast<const std::uint8_t*>(endSite);
-			const bool  ridersOk = std::equal(perkPrefix.begin(), perkPrefix.end(), pp - perkPrefix.size()) && pp[0] == 0xE8 &&
-			                      std::equal(endPrefix.begin(), endPrefix.end(), pe - endPrefix.size()) && pe[0] == 0xE8;
+			// The three other calls in the same dispatcher.
+			const auto ridersSite = dispatcher.address() + s.riders;
+			const auto perkSite = dispatcher.address() + s.perk;
+			const auto endSite = dispatcher.address() + s.end;
+			const bool earlyOk = matches(ridersSite, s.ridersPrefix, {});
+			const bool ridersOk = matches(perkSite, s.perkPrefix, {}) && matches(endSite, s.endPrefix, {});
 			SKSE::AllocTrampoline(80);
 			HitHook::func = SKSE::GetTrampoline().write_call<5>(site, HitHook::thunk);
 			if (ridersOk && earlyOk) {

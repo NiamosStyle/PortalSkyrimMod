@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Skyrim SE 1.5.97**: see-through portals and Hollow Body now work there too (they were switched off). One DLL for
+  1.5.97, 1.6.1170 and 1.7.104; tested on all three.
+- Release check: the plugin must keep header 1.70 and its FormIDs in 0x800-0xFFF, so it still loads on 1.5.97.
+
 ## 1.0.0 (2026-12-05)
 
 First public release.

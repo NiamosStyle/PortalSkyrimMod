@@ -40,7 +40,7 @@ the game's own renderer from the other sphere. Things in front of a sphere still
 | 1.7.104 | Developed and fully tested here |
 | 1.6.1170 | Tested: everything works |
 | Other 1.6 (AE) versions | Not tested. Should work; see-through portals and Hollow Body check the game code before hooking and switch themselves off (with a log line) if it differs |
-| 1.5.97 (SE) | Not tested. See-through portals and Hollow Body are switched off on 1.5.97; everything else is expected to work |
+| 1.5.97 (SE) | Partly tested (next release): see-through portals (outdoors, water, interiors), Hollow Body and Ohniel's fall work; the rest is expected to work and is being tested |
 | Skyrim VR | Not supported |
 
 **Install** with your mod manager. The log is `Documents/My Games/Skyrim Special Edition/SKSE/PortalSpheres.log`;
@@ -329,7 +329,7 @@ a callback to Morrowind's falling wizard outside Seyda Neen: Ohniel (see docs/HA
 | **Long Reach** | spell 40, Apprentice | Uses whatever the crosshair is on up to 30 m away: levers, doors, containers, corpses, flora; loose items go straight into your inventory. While sneaking, pickpockets a living NPC who is not hostile and not fighting (the engine's own pickpocket menu; works at range). Casts silently. Refuses load doors and locked things (and refunds) | `TESObjectREFR::ActivateRef` by the player, so theft and its detection are the engine's own |
 | **Portal Cache** | lesser power, Apprentice tome | Opens a private chest from anywhere | A persistent chest in the mod's holding cell, activated remotely (vanilla's own pattern for confiscated gear) |
 | **Disarm Portal** | spell 120, Adept | The target's weapon drops at your feet (targets up to level 40, 88 dual cast) | The vanilla **Disarm** effect archetype (Power Affects Magnitude, so dual casting x2.2 the level cap) and its immunity keyword condition; the dropped weapon is moved to you |
-| **Hollow Body** | spell 150, Expert, 60 s | Each melee hit has a 50 % chance (100 % dual cast) to pass through you and hurt the attacker instead. Trains Conjuration only when a hit passes through (`HollowBodySkillXP`, default 10), not on casting | The chance is the effect's magnitude (50; Power Affects Magnitude, so dual casting x2.2); the effect's skill usage is 0 and the plugin calls `AddSkillExperience` per pass-through, like vanilla armor spells training when struck. Hook on the physical-hit call (Address Library 38627 +0x4A8, bytes verified before patching; 1.6+ only, tested on 1.7.104 and 1.6.1170): the hit's damage is zeroed and the attacker takes what you would have taken (the hit's damage times your difficulty's damage-to-player multiplier, e.g. x3 on Legendary) |
+| **Hollow Body** | spell 150, Expert, 60 s | Each melee hit has a 50 % chance (100 % dual cast) to pass through you and hurt the attacker instead. Trains Conjuration only when a hit passes through (`HollowBodySkillXP`, default 10), not on casting | The chance is the effect's magnitude (50; Power Affects Magnitude, so dual casting x2.2); the effect's skill usage is 0 and the plugin calls `AddSkillExperience` per pass-through, like vanilla armor spells training when struck. Hook on the physical-hit call (Address Library 38627 +0x4A8 on AE, 37673 +0x3C0 on 1.5.97, bytes verified before patching; tested on 1.7.104, 1.6.1170 and 1.5.97): the hit's damage is zeroed and the attacker takes what you would have taken (the hit's damage times your difficulty's damage-to-player multiplier, e.g. x3 on Legendary) |
 | **Exile** | spell 200, Expert | Sends a target (up to level 50, 110 dual cast) to your Exile Mark. Refuses essential, protected and quest-alias NPCs, followers and actors in a scene | `MoveTo` to a persistent marker. Dual cast: the plugin reads the dual-cast state when the effect lands and multiplies the cap by `fMagicDualCastingEffectivenessBase` |
 | **Portal Anchor / Return to Anchor** (was "Recall", renamed 2026-12-01: many mods add a "Recall") | lesser power / spell 100, Adept | Anchor marks this spot; Return to Anchor takes you back | Persistent marker `MoveTo` player / player `MoveTo` marker (Morrowind's Mark and Recall) |
 | **Exile Mark** | lesser power, Expert tome | Sets where Exile sends its targets | As Anchor |
@@ -459,7 +459,7 @@ All plugin amounts are F1-menu sliders and INI keys; 0 turns one off.
 - **Light plugin + new cell:** a known engine bug loses *temporary* references in a new cell of
   an ESL-flagged plugin once another plugin overrides that cell. The holding cell holds only
   persistent references and nothing else should ever edit it, so it doesn't apply here.
-- **Hollow Body** needs a 1.6+ (AE) runtime (tested on 1.7.104 and 1.6.1170); on 1.5.97 it is off. Damage it sends
+- **Hollow Body** works on 1.5.97, 1.6.1170 and 1.7.104 (tested on all three; the 1.5.97 hook is in the next release). Damage it sends
   back is not counted as your kill (no XP or bounty for that blow).
 - **Long Fall Boots, by design:** they are **heavy armor** with vanilla Dwarven Boots stats
   (armor 13, weight 10; ArmorHeavy, ArmorMaterialDwarven, ArmorBoots), so they train Heavy Armor
@@ -527,5 +527,6 @@ All plugin amounts are F1-menu sliders and INI keys; 0 turns one off.
 
 **Credits:** the SKSE team; CommonLibSSE-NG (alandtse and contributors, GPL-3.0); meh321's Address Library;
 SKSE Menu Framework (QTR-Modding / Thiago099); see-through portals follow the technique of Riftweaver by Geotide
-(GPL-3.0); MinHook (Tsuda Kageyu, BSD-2), spdlog and fmt (MIT), DirectXTK (Microsoft, MIT). Skyrim, its meshes,
+(GPL-3.0), and their 1.5.97 port started from the Address Library table of Realpoison707's Riftweaver 1.5.97 patch
+(GPL-3.0; each entry re-checked here); MinHook (Tsuda Kageyu, BSD-2), spdlog and fmt (MIT), DirectXTK (Microsoft, MIT). Skyrim, its meshes,
 textures and voice files belong to Bethesda Softworks. Made with Claude (Anthropic) as a coding assistant.

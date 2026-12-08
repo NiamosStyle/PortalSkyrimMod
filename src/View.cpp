@@ -23,14 +23,60 @@ namespace ps::View
 	namespace
 	{
 		// ---- engine entry points (Address Library ids; the first bytes are checked before hooking) ----
+		// Every id in this file is written in the AE (1.6+) numbering. Id() gives the 1.5.97 id of the same function or
+		// global; each pair was matched on the code itself (2026-12-08; tools/re/port_ids.py and port_callee.py, method and
+		// evidence in docs/VERSIONS.md): functions by their instruction streams (similarity 0.72-1.00, and where low, by
+		// reading both), vtable slots for virtuals, and globals by the 1.5.97 instruction that stands where the AE one
+		// reads them. 0 = not mapped (only the cull-test tools' ids; those tools are off on 1.5.97).
+		std::uint64_t Id(std::uint64_t a_ae)
+		{
+			if (REL::Module::IsAE()) {
+				return a_ae;
+			}
+			switch (a_ae) {
+			case 36559: return 35560;     // frame function (identical start)
+			case 107142: return 100424;   // Main::RenderWorld (0.85)
+			case 77520: return 75711;     // State::BuildCameraStateData (identical start)
+			case 70307: return 68956;     // NiNode::OnVisible (vtable slot 0x34, identical start)
+			case 106584: return 99939;    // accumulator water stage (0.93, identical start)
+			case 77453: return 75654;     // set render target (0.95)
+			case 77240: return 75455;     // viewport (1.00)
+			case 77454: return 75647;     // set depth target (1.00)
+			case 77247: return 75462;     // apply state (1.00)
+			case 70641: return 69271;     // NiCamera update
+			case 106919: return 100211;   // culling context constructor (1.00)
+			case 106921: return 100213;   // BSCullingProcess::Process (0.77)
+			case 106436: return 99789;    // submit accumulator (1.5.97: a start + finish wrapper)
+			case 106437: return 99790;    // start accumulating (1.00)
+			case 77503: return 75694;     // set camera data (lookup / build / apply, as on AE)
+			case 77258: return 75472;     // upload frame constants (1.00)
+			case 105637: return 98984;    // fog property for an index (1.00)
+			case 411451: return 524970;   // render target manager (global)
+			case 411393: return 524907;   // renderer (global)
+			case 390951: return 513211;   // ShadowSceneNode* (global)
+			case 388819: return 524773;   // state words (globals: same spacing -0x88 / 0 / +4 / +0x14 as on AE)
+			case 388840: return 524794;
+			case 388841: return 524795;
+			case 388845: return 524799;
+			case 414746: return 527793;   // secondary-view switch (global)
+			case 411479: return 524998;   // camera state (global)
+			case 411490: return 525009;   // frame constants open (global)
+			case 390982: return 513241;   // fog property index (global)
+			case 390973: return 513233;   // fog fade (global)
+			default: return 0;
+			}
+		}
+
 		struct HookSpec
 		{
 			const char*                 name;
 			std::uint64_t               id;
 			std::array<std::uint8_t, 16> prologue;
+			std::array<std::uint8_t, 16> sePrologue{};  // 1.5.97's first bytes where they differ; all zero = the same
 		};
 		constexpr HookSpec kFrame{ "frame function", 36559, { 0x48, 0x8B, 0xC4, 0x89, 0x50, 0x10, 0x55, 0x56, 0x57, 0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41 } };
-		constexpr HookSpec kRenderWorld{ "Main::RenderWorld", 107142, { 0x48, 0x8B, 0xC4, 0x56, 0x57, 0x41, 0x54, 0x41, 0x56, 0x41, 0x57, 0x48, 0x81, 0xEC, 0x40, 0x01 } };
+		constexpr HookSpec kRenderWorld{ "Main::RenderWorld", 107142, { 0x48, 0x8B, 0xC4, 0x56, 0x57, 0x41, 0x54, 0x41, 0x56, 0x41, 0x57, 0x48, 0x81, 0xEC, 0x40, 0x01 },
+			{ 0x40, 0x55, 0x56, 0x57, 0x41, 0x56, 0x41, 0x57, 0x48, 0x81, 0xEC, 0xC0, 0x00, 0x00, 0x00, 0x48 } };
 		constexpr HookSpec kBuild{ "State::BuildCameraStateData", 77520, { 0x48, 0x8B, 0xC4, 0x48, 0x89, 0x58, 0x08, 0x48, 0x89, 0x68, 0x10, 0x48, 0x89, 0x70, 0x18, 0x48 } };
 
 		// The accumulator's stage after the solid geometry: decals, then water, then the blended things. Hooked only
@@ -376,14 +422,21 @@ namespace ps::View
 		// ---- hooks ----
 		bool InstallHook(const HookSpec& a_spec, void* a_detour, void** a_original)
 		{
-			const auto  addr = REL::ID(a_spec.id).address();
+			const auto id = Id(a_spec.id);
+			if (id == 0) {
+				logger::error("[view] {} (AE id {}): no id for this game version -- not hooked", a_spec.name, a_spec.id);
+				return false;
+			}
+			const bool  seOwn = !REL::Module::IsAE() && std::any_of(a_spec.sePrologue.begin(), a_spec.sePrologue.end(), [](auto b) { return b != 0; });
+			const auto& want = seOwn ? a_spec.sePrologue : a_spec.prologue;
+			const auto  addr = REL::ID(id).address();
 			const auto* bytes = reinterpret_cast<const std::uint8_t*>(addr);
-			if (std::memcmp(bytes, a_spec.prologue.data(), a_spec.prologue.size()) != 0) {
+			if (std::memcmp(bytes, want.data(), want.size()) != 0) {
 				std::string got;
-				for (std::size_t i = 0; i < a_spec.prologue.size(); ++i) {
+				for (std::size_t i = 0; i < want.size(); ++i) {
 					got += std::format("{:02X} ", bytes[i]);
 				}
-				logger::error("[view] {} (id {}) at {:#x}: unexpected first bytes {}-- not hooked", a_spec.name, a_spec.id, addr, got);
+				logger::error("[view] {} (id {}) at {:#x}: unexpected first bytes {}-- not hooked", a_spec.name, id, addr, got);
 				return false;
 			}
 			if (const auto st = MH_CreateHook(reinterpret_cast<void*>(addr), a_detour, a_original); st != MH_OK) {
@@ -394,7 +447,7 @@ namespace ps::View
 				logger::error("[view] {}: MH_EnableHook failed: {}", a_spec.name, MH_StatusToString(st));
 				return false;
 			}
-			logger::info("[view] hooked {} (id {}) at {:#x}", a_spec.name, a_spec.id, addr);
+			logger::info("[view] hooked {} (id {}) at {:#x}", a_spec.name, id, addr);
 			return true;
 		}
 
@@ -402,15 +455,15 @@ namespace ps::View
 
 		void* SceneNode()
 		{
-			return *reinterpret_cast<void**>(REL::ID(kIdSceneNode).address());
+			return *reinterpret_cast<void**>(REL::ID(Id(kIdSceneNode)).address());
 		}
 
 		// The engine's own state words, which it sets around a submit.
 		void PokeBeforeBind()
 		{
-			auto* dirty = reinterpret_cast<std::uint32_t*>(REL::ID(kIdShadowState).address());
-			auto* s88 = reinterpret_cast<std::uint32_t*>(REL::ID(kIdState88).address());
-			auto* s8c = reinterpret_cast<std::uint32_t*>(REL::ID(kIdState8c).address());
+			auto* dirty = reinterpret_cast<std::uint32_t*>(REL::ID(Id(kIdShadowState)).address());
+			auto* s88 = reinterpret_cast<std::uint32_t*>(REL::ID(Id(kIdState88)).address());
+			auto* s8c = reinterpret_cast<std::uint32_t*>(REL::ID(Id(kIdState8c)).address());
 			if (*s88 != 3) {
 				*s88 = 3;
 				if (*s8c == 3) {
@@ -423,8 +476,8 @@ namespace ps::View
 
 		void PokeBeforeSubmit(std::uint32_t a_value)
 		{
-			auto* dirty = reinterpret_cast<std::uint32_t*>(REL::ID(kIdShadowState).address());
-			auto* s9c = reinterpret_cast<std::uint32_t*>(REL::ID(kIdState9c).address());
+			auto* dirty = reinterpret_cast<std::uint32_t*>(REL::ID(Id(kIdShadowState)).address());
+			auto* s9c = reinterpret_cast<std::uint32_t*>(REL::ID(Id(kIdState9c)).address());
 			if (*s9c != a_value) {
 				*s9c = a_value;
 				*dirty |= 0x20u;
@@ -864,7 +917,7 @@ namespace ps::View
 			g_trace.open(path, fresh ? std::ios::trunc : std::ios::app);
 			g_trace << "==== water stage, " << g_traceLabel << ", flags " << std::format("{:#x}", a_flags) << ", accumulator render mode "
 					<< *reinterpret_cast<std::uint32_t*>(static_cast<std::uint8_t*>(a_acc) + 0x150) << ", secondary-view switch "
-					<< static_cast<int>(*reinterpret_cast<std::uint8_t*>(REL::ID(kIdSecondaryView).address())) << " ====\n";
+					<< static_cast<int>(*reinterpret_cast<std::uint8_t*>(REL::ID(Id(kIdSecondaryView)).address())) << " ====\n";
 			g_traceDraws = 0;
 			if (g_allTrace.is_open()) {
 				g_allTrace << "---- water stage starts ----\n";
@@ -887,9 +940,9 @@ namespace ps::View
 			// carry the real camera's position. The stage itself makes these same two calls, but only AFTER the water.
 			if (g_frameOpenHeld) {
 				if (auto* cam = *reinterpret_cast<void**>(static_cast<std::uint8_t*>(a_acc) + 0x10)) {
-					reinterpret_cast<SetCameraData_t>(REL::ID(kIdSetCameraData).address())(reinterpret_cast<void*>(REL::ID(kIdCameraState).address()), cam, a_flags);
+					reinterpret_cast<SetCameraData_t>(REL::ID(Id(kIdSetCameraData)).address())(reinterpret_cast<void*>(REL::ID(Id(kIdCameraState)).address()), cam, a_flags);
 				}
-				reinterpret_cast<UploadFrameConstants_t>(REL::ID(kIdUploadFrameConstants).address())(reinterpret_cast<void*>(REL::ID(kIdRenderer).address()), a_flags);
+				reinterpret_cast<UploadFrameConstants_t>(REL::ID(Id(kIdUploadFrameConstants)).address())(reinterpret_cast<void*>(REL::ID(Id(kIdRenderer)).address()), a_flags);
 			}
 			if (g_stage.active) {
 				auto* rd = RE::BSGraphics::Renderer::GetRendererDataSingleton();
@@ -1629,7 +1682,7 @@ namespace ps::View
 		void ReleaseFrameConstants()
 		{
 			if (g_frameOpenHeld) {
-				*reinterpret_cast<std::uint8_t*>(REL::ID(kIdFrameConstantsOpen).address()) = g_frameOpenWas;
+				*reinterpret_cast<std::uint8_t*>(REL::ID(Id(kIdFrameConstantsOpen)).address()) = g_frameOpenWas;
 				g_frameOpenHeld = false;
 			}
 		}
@@ -1640,7 +1693,7 @@ namespace ps::View
 		void HoldSecondaryView()
 		{
 			if (!g_secondaryHeld) {
-				auto* flag = reinterpret_cast<std::uint8_t*>(REL::ID(kIdSecondaryView).address());
+				auto* flag = reinterpret_cast<std::uint8_t*>(REL::ID(Id(kIdSecondaryView)).address());
 				g_secondaryWas = *flag;
 				*flag = 1;
 				g_secondaryHeld = true;
@@ -1650,7 +1703,7 @@ namespace ps::View
 		void ReleaseSecondaryView()
 		{
 			if (g_secondaryHeld) {
-				*reinterpret_cast<std::uint8_t*>(REL::ID(kIdSecondaryView).address()) = g_secondaryWas;
+				*reinterpret_cast<std::uint8_t*>(REL::ID(Id(kIdSecondaryView)).address()) = g_secondaryWas;
 				g_secondaryHeld = false;
 			}
 		}
@@ -1865,7 +1918,7 @@ namespace ps::View
 			cam->world.rotate.entry[1][0] = f.y;  cam->world.rotate.entry[1][1] = u.y;  cam->world.rotate.entry[1][2] = rg.y;
 			cam->world.rotate.entry[2][0] = f.z;  cam->world.rotate.entry[2][1] = u.z;  cam->world.rotate.entry[2][2] = rg.z;
 			const auto full = cam->GetRuntimeData2().viewFrustum;  // the full frustum: the picture stays aligned with the main view's pixels
-			reinterpret_cast<CamUpdate_t>(REL::ID(kIdCamUpdate).address())(g_cam);
+			reinterpret_cast<CamUpdate_t>(REL::ID(Id(kIdCamUpdate)).address())(g_cam);
 
 			const bool secondPicture = g_passInFrame++ > 0;
 			RE::BSShaderAccumulator*& accSlot = g_cullTest == 3 ? g_accOwn[a.index][0] : g_acc;
@@ -1890,15 +1943,15 @@ namespace ps::View
 			// the main HDR colour and depth, as the engine binds them for its own passes
 			ComPtr<ID3D11DeviceContext> d3d;
 			Device()->GetImmediateContext(&d3d);
-			auto* mgr = reinterpret_cast<void*>(REL::ID(kIdManager).address());
-			auto* rend = reinterpret_cast<void*>(REL::ID(kIdRenderer).address());
-			reinterpret_cast<SetRT_t>(REL::ID(kIdSetRT).address())(mgr, 0, kMainRT, kTargetMode, false);
+			auto* mgr = reinterpret_cast<void*>(REL::ID(Id(kIdManager)).address());
+			auto* rend = reinterpret_cast<void*>(REL::ID(Id(kIdRenderer)).address());
+			reinterpret_cast<SetRT_t>(REL::ID(Id(kIdSetRT)).address())(mgr, 0, kMainRT, kTargetMode, false);
 			for (std::uint32_t slot = 1; slot < 8; ++slot) {
-				reinterpret_cast<SetRT_t>(REL::ID(kIdSetRT).address())(mgr, slot, -1, kTargetMode, false);
+				reinterpret_cast<SetRT_t>(REL::ID(Id(kIdSetRT)).address())(mgr, slot, -1, kTargetMode, false);
 			}
-			reinterpret_cast<Viewport_t>(REL::ID(kIdViewport).address())(rend, 0, 0, true);
-			reinterpret_cast<SetDS_t>(REL::ID(kIdSetDepth).address())(mgr, kMainDepth, kTargetMode, 0, false);
-			reinterpret_cast<ApplyState_t>(REL::ID(kIdApplyState).address())(rend, false);
+			reinterpret_cast<Viewport_t>(REL::ID(Id(kIdViewport)).address())(rend, 0, 0, true);
+			reinterpret_cast<SetDS_t>(REL::ID(Id(kIdSetDepth)).address())(mgr, kMainDepth, kTargetMode, 0, false);
+			reinterpret_cast<ApplyState_t>(REL::ID(Id(kIdApplyState)).address())(rend, false);
 			PokeBeforeBind();
 			ComPtr<ID3D11RenderTargetView> rtv;
 			ComPtr<ID3D11DepthStencilView> dsv;
@@ -2010,7 +2063,7 @@ namespace ps::View
 
 			auto cullInto = [&](void* a_acc) {
 				alignas(16) std::uint8_t ctx[0x68]{};
-				reinterpret_cast<CtxCtor_t>(REL::ID(kIdCtxCtor).address())(ctx);
+				reinterpret_cast<CtxCtor_t>(REL::ID(Id(kIdCtxCtor)).address())(ctx);
 				*reinterpret_cast<void**>(ctx + 0x00) = a_acc;
 				*reinterpret_cast<void**>(ctx + 0x10) = g_cam;
 				*reinterpret_cast<void**>(ctx + 0x18) = nullptr;
@@ -2030,7 +2083,7 @@ namespace ps::View
 				if (secondPicture && g_cullTest == 5) {
 					ctx[0x60] = 0;
 				}
-				reinterpret_cast<Cull_t>(REL::ID(kIdCull).address())(ctx, 0, 0);
+				reinterpret_cast<Cull_t>(REL::ID(Id(kIdCull)).address())(ctx, 0, 0);
 			};
 
 			// Water in the picture: always on (user, 2026-11-28; without it a river behind a portal shows through the
@@ -2042,12 +2095,12 @@ namespace ps::View
 			// This picture's camera into the per-frame shader constants (see kIdUploadFrameConstants), and the engine's
 			// own uploads inside the submits allowed.
 			{
-				auto* open = reinterpret_cast<std::uint8_t*>(REL::ID(kIdFrameConstantsOpen).address());
+				auto* open = reinterpret_cast<std::uint8_t*>(REL::ID(Id(kIdFrameConstantsOpen)).address());
 				g_frameOpenWas = *open;
 				g_frameOpenHeld = true;
 				*open = 1;
-				reinterpret_cast<SetCameraData_t>(REL::ID(kIdSetCameraData).address())(reinterpret_cast<void*>(REL::ID(kIdCameraState).address()), g_cam, static_cast<std::uint32_t>(kSubmitFlags));
-				reinterpret_cast<UploadFrameConstants_t>(REL::ID(kIdUploadFrameConstants).address())(rend, static_cast<std::uint32_t>(kSubmitFlags));
+				reinterpret_cast<SetCameraData_t>(REL::ID(Id(kIdSetCameraData)).address())(reinterpret_cast<void*>(REL::ID(Id(kIdCameraState)).address()), g_cam, static_cast<std::uint32_t>(kSubmitFlags));
+				reinterpret_cast<UploadFrameConstants_t>(REL::ID(Id(kIdUploadFrameConstants)).address())(rend, static_cast<std::uint32_t>(kSubmitFlags));
 			}
 
 			// TEST (2026-11-30 night): count (and in a capture frame list) every draw of both submits; see CountDraw
@@ -2066,7 +2119,7 @@ namespace ps::View
 					g_drawCount = 0;
 					TracePatch(d3d.Get(), true);
 				}
-				reinterpret_cast<Submit_t>(REL::ID(kIdSubmit).address())(g_cam, a_acc, a_flags);
+				reinterpret_cast<Submit_t>(REL::ID(Id(kIdSubmit)).address())(g_cam, a_acc, a_flags);
 				if (countDraws) {
 					TracePatch(d3d.Get(), false);
 					if (g_allTrace.is_open()) {
@@ -2080,7 +2133,7 @@ namespace ps::View
 			bool prepass = false;
 			g_passDraws[a.index][0] = g_passDraws[a.index][1] = -1;
 			if (pre) {
-				reinterpret_cast<Submit_t>(REL::ID(kIdStartAccumulating).address())(g_cam, pre, kPreStartFlags);
+				reinterpret_cast<Submit_t>(REL::ID(Id(kIdStartAccumulating)).address())(g_cam, pre, kPreStartFlags);
 				SetAccFields(pre, pos);
 				*reinterpret_cast<std::uint32_t*>(pre + 0x150) = kPreRenderMode;
 				pre[0x5C] = 0;
@@ -2743,7 +2796,7 @@ float4 PSFog(float4 pos : SV_Position) : SV_Target
 				return;
 			}
 			// the engine's fog values, as id 107320 reads them
-			auto* fog = reinterpret_cast<GetFogProperty_t>(REL::ID(kIdGetFogProperty).address())(*reinterpret_cast<std::uint8_t*>(REL::ID(kIdFogPropertyIndex).address()));
+			auto* fog = reinterpret_cast<GetFogProperty_t>(REL::ID(Id(kIdGetFogProperty)).address())(*reinterpret_cast<std::uint8_t*>(REL::ID(Id(kIdFogPropertyIndex)).address()));
 			if (!fog) {
 				return;
 			}
@@ -2752,7 +2805,7 @@ float4 PSFog(float4 pos : SV_Position) : SV_Target
 			if ((nearD == 0.0f && farD == 0.0f) || farD <= nearD || a_mainFar <= a_mainNear || a_picNear <= 0.0f || a_mainFar <= a_picNear) {
 				return;  // no fog (the engine's own test), or a camera we can't read depth for
 			}
-			const float fade = *reinterpret_cast<const float*>(REL::ID(kIdFogFade).address());
+			const float fade = *reinterpret_cast<const float*>(REL::ID(Id(kIdFogFade)).address());
 			FogCB       c{};
 			const float inv = 1.0f / (farD - nearD);
 			const float fp[4] = { nearD * inv, inv, fl(0x84), fl(0x88) };
@@ -3262,18 +3315,19 @@ float4 PSFog(float4 pos : SV_Position) : SV_Target
 			logger::info("[view] see-through portals are off (SeeThrough = false)");
 			return false;
 		}
-		// Every engine ID here is in the AE (1.6+) numbering. On 1.5.97 a missing ID would stop the game, so nothing
-		// is looked up there; on AE builds the hooks' prologue checks refuse functions that changed. docs/VERSIONS.md.
-		if (!REL::Module::IsAE()) {
-			logger::warn("[view] see-through portals need game version 1.6 or later; they are off on {}", REL::Module::get().version().string());
-			return false;
-		}
+		// Every engine ID here is in the AE (1.6+) numbering and goes through Id(), which gives the 1.5.97 one there
+		// (2026-12-08); the hooks' prologue checks refuse functions that changed. docs/VERSIONS.md.
 		if (const auto st = MH_Initialize(); st != MH_OK && st != MH_ERROR_ALREADY_INITIALIZED) {
 			logger::error("[view] MH_Initialize failed: {}", MH_StatusToString(st));
 			return false;
 		}
-		// Cull-bug test tools: only with CullTests = true in PortalSpheres_Test.ini (see g_cullTestsOn)
+		// Cull-bug test tools: only with CullTests = true in PortalSpheres_Test.ini (see g_cullTestsOn). AE only: their
+		// capture reads ids that have no 1.5.97 mapping (390886, 414842, 414845), and a missing id stops the game.
 		g_cullTestsOn = ReadCullTestSwitch();
+		if (g_cullTestsOn && !REL::Module::IsAE()) {
+			logger::warn("[view] CullTests is set, but the cull test tools are AE only; off on {}", REL::Module::get().version().string());
+			g_cullTestsOn = false;
+		}
 		if (g_cullTestsOn) {
 			logger::warn("[view] CULL TESTS ON (PortalSpheres_Test.ini): Home cycles the test modes, Print Screen writes a capture to {}", g_dumpDir);
 			if (!InstallHook(kNodeOnVisible, reinterpret_cast<void*>(&Hook_NodeOnVisible), reinterpret_cast<void**>(&g_origNodeOnVisible))) {
@@ -3291,7 +3345,7 @@ float4 PSFog(float4 pos : SV_Position) : SV_Target
 			!InstallHook(kRenderWorld, reinterpret_cast<void*>(&Hook_RenderWorld), reinterpret_cast<void**>(&g_origRenderWorld)) ||
 			!InstallHook(kFrame, reinterpret_cast<void*>(&Hook_Frame), reinterpret_cast<void**>(&g_origFrame))) {
 			g_disabled = true;  // a half-installed set must not run: the frame hook is last, so nothing renders
-			logger::error("[view] not all engine hooks could be installed (is this runtime {}?); see-through portals are off", "1.7.104");
+			logger::error("[view] not all engine hooks could be installed on {}; see-through portals are off", REL::Module::get().version().string());
 			return false;
 		}
 		logger::info("[view] see-through portals ready");
