@@ -40,7 +40,7 @@ the game's own renderer from the other sphere. Things in front of a sphere still
 | 1.7.104 | Developed and fully tested here |
 | 1.6.1170 | Tested: everything works |
 | Other 1.6 (AE) versions | Not tested. Should work; see-through portals and Hollow Body check the game code before hooking and switch themselves off (with a log line) if it differs |
-| 1.5.97 (SE) | Partly tested (next release): see-through portals (outdoors, water, interiors), Hollow Body and Ohniel's fall work; the rest is expected to work and is being tested |
+| 1.5.97 (SE) | Tested: everything works (from 1.0.1). Use SKSE 2.0.20 and the SE (1.5.97) Address Library |
 | Skyrim VR | Not supported |
 
 **Install** with your mod manager. The log is `Documents/My Games/Skyrim Special Edition/SKSE/PortalSpheres.log`;
@@ -459,7 +459,7 @@ All plugin amounts are F1-menu sliders and INI keys; 0 turns one off.
 - **Light plugin + new cell:** a known engine bug loses *temporary* references in a new cell of
   an ESL-flagged plugin once another plugin overrides that cell. The holding cell holds only
   persistent references and nothing else should ever edit it, so it doesn't apply here.
-- **Hollow Body** works on 1.5.97, 1.6.1170 and 1.7.104 (tested on all three; the 1.5.97 hook is in the next release). Damage it sends
+- **Hollow Body** works on 1.5.97, 1.6.1170 and 1.7.104 (tested on all three; on 1.5.97 from 1.0.1). Damage it sends
   back is not counted as your kill (no XP or bounty for that blow).
 - **Long Fall Boots, by design:** they are **heavy armor** with vanilla Dwarven Boots stats
   (armor 13, weight 10; ArmorHeavy, ArmorMaterialDwarven, ArmorBoots), so they train Heavy Armor
