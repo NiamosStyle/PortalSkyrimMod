@@ -16,4 +16,10 @@ namespace ps::HookOwner
 	// The DLL or EXE holding a_addr as "Name.dll (+0x1234)", or "memory no DLL owns" (for a function pointer,
 	// e.g. a virtual function table entry another mod replaced).
 	std::string ModuleOf(std::uintptr_t a_addr);
+
+	// When a_at starts with an E9 jump (the shape SKSE trampolines, Detours and MinHook write) whose path,
+	// through at most a few relay jumps, ends in a loaded DLL that is not the game: that DLL as
+	// "Name.dll (+0x1234)". Empty otherwise (no jump, or code no DLL owns, or back into the game).
+	// Used to decide whether we may hook on top of another mod's hook (2026-12-10: Community Shaders on 1.5.97).
+	std::string JumpOwner(std::uintptr_t a_at);
 }

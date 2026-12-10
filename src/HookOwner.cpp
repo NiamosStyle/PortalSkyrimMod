@@ -91,6 +91,24 @@ namespace ps::HookOwner
 		return owner.empty() ? std::format("{:#x} (memory no DLL owns)", a_addr) : owner;
 	}
 
+	std::string JumpOwner(std::uintptr_t a_at)
+	{
+		if (!Readable(a_at, 5) || reinterpret_cast<const std::uint8_t*>(a_at)[0] != 0xE9) {
+			return {};
+		}
+		const auto     gameBase = REL::Module::get().base();
+		std::uintptr_t at = Follow(a_at);
+		for (int hop = 0; hop < 4 && at != 0; ++hop) {
+			HMODULE    mod = nullptr;
+			const auto owner = ModuleAt(at, &mod);
+			if (!owner.empty()) {
+				return reinterpret_cast<std::uintptr_t>(mod) == gameBase ? std::string{} : owner;
+			}
+			at = Follow(at);  // a relay page: one more step
+		}
+		return {};
+	}
+
 	std::string Describe(std::uintptr_t a_at)
 	{
 		const auto first = Follow(a_at);

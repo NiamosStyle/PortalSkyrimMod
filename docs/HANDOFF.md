@@ -166,6 +166,28 @@ task touches one of those areas.
   off), and if a MinHook call fails midway takes our applied hooks out again (MH_DisableHook each; never
   MH_ALL_HOOKS: Hooks.cpp's XP hook is MinHook too). Test: with !Riftweaver first -> 3 refusals naming it, no
   `[view] hooked` lines; without Riftweaver -> all hooked, see-through works.
+  **1.0.2 LOG FROM THE 1.5.97 REPORTER (2026-12-10 16:08): the hooker is COMMUNITY SHADERS.** `[view]
+  State::BuildCameraStateData: already patched by another mod? found a jump to 0x7ff779260ef8 -> 0x7ff841d9baf0, in
+  CommunityShaders.dll (+0xdbbaf0)`; "1 of 3 engine hooks can't be installed" (RenderWorld + frame fn were free).
+  skse64.log: CS plugin version 02000000, SKSE 2.0.20. Why AE was fine: CS 2.0.x installs extra "legacy" camera
+  adapters only on 1.5.97/1.6.1170 (src/ShaderTools/LegacyGraphicsCompatibility.cpp; repo moved to
+  github.com/community-shaders/skyrim-community-shaders, Nexus latest 2.0.5). Not pinned: our CS 2.0.0 DLL never
+  names id 75711 and +0xdbbaf0 is mid-function in it, so the reporter likely runs a newer 2.0.x. **1.6.1170 + CS
+  probably hits the same refusal (untested).** Our Hook_Build only calls the original and then patches the entry for
+  our own camera, so chaining over CS's E9 (MinHook copies a leading rel32 jmp as an absolute one) looks safe: order
+  becomes ours -> CS -> game, with our patch last. Plan: accept a leading E9/FF25 when bytes 5.. (or 7..) match,
+  log "chaining after <module>", then test in the 1.5.97 copy with CS installed (reproduce the refusal first).
+  **CHAINING BUILT + PASSED 2026-12-10 (DLL d23f9981, deployed main MO2, uncommitted; 1.0.2 DLL in
+  .backups/pre-chain-2026-12-10):** HookSpec.chainable (kBuild only: RenderWorld/frame still refuse, two see-through
+  mods must not both draw), View.cpp ChainedOwner (E9 + up to 3 CC/90 pad bytes + rest of prologue matching + jump
+  ends in a non-game DLL per HookOwner::JumpOwner). Test switch SimulateForeignBuildHook (PortalSpheres_Test.ini)
+  plants a CS-shaped hook (E9 -> relay below the exe -> FF25 into a counting detour, CC CC) before our check. 1.7.104
+  result: "hooking after it (chained)", see-through ready, user SAW THROUGH; "simulated foreign hook ran 1056 times
+  (1056 of them called from inside ours); our build hook ran 1056 times"; 0 errors. Decided with the user: no more
+  logs from reporters; they only try the fixed build. Real CS on 1.5.97 not tested (user: avoid more disk use).
+  **Test zip for the reporter (user: no second update the same day):** dist/PortalSpheres-1.0.2-test-cs.zip (DLL
+  d23f9981 + README-TEST.txt, no private strings). Waiting on the reporter's "can you see through?". If yes: ship in
+  the next release; if no, see-through stays off and the 1.0.2 refusal path logs as before.
   **Test 1 PASSED 2026-12-10 (762f86cd deployed, !Riftweaver first):** 3 refusals, each `in !Riftweaver.dll (+...)`
   (Build +0x8c1a0, RenderWorld +0x3b480, frame +0x3aff0), then `3 of 3 engine hooks can't be installed ... none of
   their hooks was installed`; no `[view] hooked` line. **Test 2 (Riftweaver off, regression):** all 5 hooks in, each

@@ -74,11 +74,16 @@ namespace ps::View
 			std::uint64_t               id;
 			std::array<std::uint8_t, 16> prologue;
 			std::array<std::uint8_t, 16> sePrologue{};  // 1.5.97's first bytes where they differ; all zero = the same
+			// May hook on top of another mod's jump (see ChainedOwner). Only for a detour that calls the original
+			// first and then just adjusts its result: the order then doesn't matter to us or to the other mod.
+			bool chainable{ false };
 		};
 		constexpr HookSpec kFrame{ "frame function", 36559, { 0x48, 0x8B, 0xC4, 0x89, 0x50, 0x10, 0x55, 0x56, 0x57, 0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41 } };
 		constexpr HookSpec kRenderWorld{ "Main::RenderWorld", 107142, { 0x48, 0x8B, 0xC4, 0x56, 0x57, 0x41, 0x54, 0x41, 0x56, 0x41, 0x57, 0x48, 0x81, 0xEC, 0x40, 0x01 },
 			{ 0x40, 0x55, 0x56, 0x57, 0x41, 0x56, 0x41, 0x57, 0x48, 0x81, 0xEC, 0xC0, 0x00, 0x00, 0x00, 0x48 } };
-		constexpr HookSpec kBuild{ "State::BuildCameraStateData", 77520, { 0x48, 0x8B, 0xC4, 0x48, 0x89, 0x58, 0x08, 0x48, 0x89, 0x68, 0x10, 0x48, 0x89, 0x70, 0x18, 0x48 } };
+		// Chainable (2026-12-10): Community Shaders 2.0.x hooks this function on 1.5.97 (and likely 1.6.1170), and
+		// Hook_Build only calls the original and then patches the entry for our own camera.
+		constexpr HookSpec kBuild{ "State::BuildCameraStateData", 77520, { 0x48, 0x8B, 0xC4, 0x48, 0x89, 0x58, 0x08, 0x48, 0x89, 0x68, 0x10, 0x48, 0x89, 0x70, 0x18, 0x48 }, {}, true };
 
 		// The accumulator's stage after the solid geometry: decals, then water, then the blended things. Hooked only
 		// to take the copies water refracts (colour and depth so far) at the moment the engine takes its own.
@@ -432,6 +437,99 @@ namespace ps::View
 		}
 
 		// ---- hooks ----
+		// Another mod's hook we can safely hook on top of: an E9 jump over the first instruction(s), maybe padded
+		// with CC/90 to the end of the instruction it cut, then the rest of our expected bytes unchanged (the right
+		// function, only its start replaced), and the jump ends in a DLL. Community Shaders' patch on 1.5.97 is exactly
+		// this: E9 rel32 CC CC, then bytes 7..15 as expected. MinHook copies that jump into our trampoline as an
+		// absolute one, so the call order becomes ours -> the other mod -> the game. Returns the owner, or empty.
+		std::string ChainedOwner(std::uintptr_t a_addr, const std::array<std::uint8_t, 16>& a_want)
+		{
+			const auto* bytes = reinterpret_cast<const std::uint8_t*>(a_addr);
+			if (bytes[0] != 0xE9) {
+				return {};
+			}
+			std::size_t k = 5;
+			while (k < 8 && bytes[k] != a_want[k] && (bytes[k] == 0xCC || bytes[k] == 0x90)) {
+				++k;
+			}
+			if (std::memcmp(bytes + k, a_want.data() + k, a_want.size() - k) != 0) {
+				return {};
+			}
+			return HookOwner::JumpOwner(a_addr);
+		}
+
+		// TEST ONLY (2026-12-10): SimulateForeignBuildHook = true in PortalSpheres_Test.ini plants, before our check,
+		// a hook on BuildCameraStateData shaped like Community Shaders' on 1.5.97 (E9 to a relay page near the game,
+		// CC CC, the relay jumping into a "foreign" detour in this DLL that counts and calls the original), so the
+		// chaining can be tested on 1.7.104 without installing Community Shaders.
+		using BuildFn = void (*)(void*, void*, const void*, bool, std::uint64_t);
+		BuildFn                    g_simOrig = nullptr;
+		std::atomic<std::uint64_t> g_simCalls{ 0 }, g_simInsideOurs{ 0 }, g_ourBuildCalls{ 0 };
+		bool                       g_simActive = false;
+		thread_local bool          t_inOurBuild = false;
+
+		void Sim_ForeignBuild(void* a_state, void* a_entry, const void* a_cam, bool a_jitter, std::uint64_t a5)
+		{
+			++g_simCalls;
+			if (t_inOurBuild) {
+				++g_simInsideOurs;
+			}
+			g_simOrig(a_state, a_entry, a_cam, a_jitter, a5);
+		}
+
+		void SimulateForeignHook(std::uintptr_t a_addr, const std::array<std::uint8_t, 16>& a_want)
+		{
+			// Only over the untouched function, and only where its first two instructions are 3 + 4 bytes.
+			const auto* bytes = reinterpret_cast<const std::uint8_t*>(a_addr);
+			if (std::memcmp(bytes, a_want.data(), a_want.size()) != 0 || bytes[0] != 0x48 || bytes[1] != 0x8B || bytes[2] != 0xC4) {
+				logger::warn("[view] TEST: SimulateForeignBuildHook: the function is not untouched; nothing planted");
+				return;
+			}
+			// A page within +-2 GB of the function (below the game's image), like a hook library's relay page.
+			std::uint8_t* page = nullptr;
+			const auto    base = REL::Module::get().base() & ~std::uintptr_t{ 0xFFFF };
+			for (std::uintptr_t at = base - 0x10000; at > base - 0x70000000 && !page; at -= 0x10000) {
+				page = static_cast<std::uint8_t*>(VirtualAlloc(reinterpret_cast<void*>(at), 0x1000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE));
+			}
+			if (!page) {
+				logger::warn("[view] TEST: SimulateForeignBuildHook: no page near the game; nothing planted");
+				return;
+			}
+			auto absJump = [](std::uint8_t* a_at, std::uintptr_t a_to) {  // FF 25 00000000 <imm64>
+				a_at[0] = 0xFF;
+				a_at[1] = 0x25;
+				std::memset(a_at + 2, 0, 4);
+				std::memcpy(a_at + 6, &a_to, 8);
+			};
+			// relay: jump into the foreign detour
+			absJump(page, reinterpret_cast<std::uintptr_t>(&Sim_ForeignBuild));
+			// the foreign mod's trampoline: the two instructions its jump replaced, then back to the third
+			std::uint8_t* tramp = page + 0x40;
+			std::memcpy(tramp, bytes, 7);
+			absJump(tramp + 7, a_addr + 7);
+			g_simOrig = reinterpret_cast<BuildFn>(tramp);
+			FlushInstructionCache(GetCurrentProcess(), page, 0x1000);
+			// the patch itself: E9 rel32 CC CC over the first 7 bytes
+			std::uint8_t patch[7]{ 0xE9, 0, 0, 0, 0, 0xCC, 0xCC };
+			const auto   rel = static_cast<std::int32_t>(reinterpret_cast<std::intptr_t>(page) - static_cast<std::intptr_t>(a_addr + 5));
+			std::memcpy(patch + 1, &rel, 4);
+			DWORD old{};
+			VirtualProtect(reinterpret_cast<void*>(a_addr), sizeof(patch), PAGE_EXECUTE_READWRITE, &old);
+			std::memcpy(reinterpret_cast<void*>(a_addr), patch, sizeof(patch));
+			VirtualProtect(reinterpret_cast<void*>(a_addr), sizeof(patch), old, &old);
+			FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(a_addr), sizeof(patch));
+			g_simActive = true;
+			logger::warn("[view] TEST: SimulateForeignBuildHook: planted a foreign-style hook at {:#x} (relay {:#x})", a_addr, reinterpret_cast<std::uintptr_t>(page));
+		}
+
+		void LogSimulation()
+		{
+			if (g_simActive) {
+				logger::info("[view] TEST: simulated foreign hook ran {} times ({} of them called from inside ours); our build hook ran {} times",
+					g_simCalls.load(), g_simInsideOurs.load(), g_ourBuildCalls.load());
+			}
+		}
+
 		// The address to hook, or 0 (logged) when the function can't be hooked: no id for this game version, or
 		// not the first bytes we expect (usually another mod patched it first; HookOwner names that mod).
 		std::uintptr_t CheckHook(const HookSpec& a_spec)
@@ -446,6 +544,12 @@ namespace ps::View
 			const auto  addr = REL::ID(id).address();
 			const auto* bytes = reinterpret_cast<const std::uint8_t*>(addr);
 			if (std::memcmp(bytes, want.data(), want.size()) != 0) {
+				if (a_spec.chainable) {
+					if (const auto owner = ChainedOwner(addr, want); !owner.empty()) {
+						logger::info("[view] {} (id {}) at {:#x}: already hooked by {} -- hooking after it (chained)", a_spec.name, id, addr, owner);
+						return addr;
+					}
+				}
 				std::string got;
 				for (std::size_t i = 0; i < want.size(); ++i) {
 					got += std::format("{:02X} ", bytes[i]);
@@ -1047,7 +1151,14 @@ namespace ps::View
 
 		void Hook_Build(void* a_state, void* a_entry, const void* a_cam, bool a_jitter, std::uint64_t a5)
 		{
-			g_origBuild(a_state, a_entry, a_cam, a_jitter, a5);
+			if (g_simActive) {  // test only (SimulateForeignBuildHook)
+				++g_ourBuildCalls;
+				t_inOurBuild = true;
+				g_origBuild(a_state, a_entry, a_cam, a_jitter, a5);
+				t_inOurBuild = false;
+			} else {
+				g_origBuild(a_state, a_entry, a_cam, a_jitter, a5);
+			}
 			if (g_obl.active && g_cam && a_cam == static_cast<const void*>(g_cam)) {
 				PatchEntry(static_cast<std::uint8_t*>(a_entry));
 			}
@@ -3388,6 +3499,11 @@ float4 PSFog(float4 pos : SV_Position) : SV_Target
 		// Check EVERY required hook before touching any (2026-12-10): a log then names every mod that got there
 		// first, not only the first clash, and a refused set leaves no hook of ours behind (the optional ones
 		// used to stay in place).
+		if (ReadTestSwitch("SimulateForeignBuildHook")) {
+			if (const auto id = Id(kBuild.id); id != 0) {
+				SimulateForeignHook(REL::ID(id).address(), kBuild.prologue);
+			}
+		}
 		const auto build = CheckHook(kBuild);
 		const auto renderWorld = CheckHook(kRenderWorld);
 		const auto frame = CheckHook(kFrame);
@@ -3445,5 +3561,6 @@ float4 PSFog(float4 pos : SV_Position) : SV_Target
 	{
 		g_gameLoaded = true;
 		TellPlayer();
+		LogSimulation();
 	}
 }
