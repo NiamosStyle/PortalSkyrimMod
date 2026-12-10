@@ -76,6 +76,7 @@ namespace ps
 		float runeRadius{ 0.75f };         // m: Blue/Orange Rune disc (touching it sends you)
 		float hollowBodySkillXP{ 10.0f };  // Conjuration skill uses per hit passed through (the chance is the spell's magnitude)
 		bool  immersiveRoleplay{ false };  // Hollow Body's spots stay on and the player counts as diseased (see Roleplay.h); live
+		bool  survivalAllowsTravel{ true };  // Survival Mode on: Map Portal + Return to Anchor skip the fast-travel lock (Survival's AND quests'); live
 		float fallingStoneSkillXP{ 41.0f };  // Conjuration skill uses when a Falling Stone lands on its target (= one vanilla Firebolt hit)
 
 		// Fall kills: an NPC that went through a portal and dies from the fall trains the player's Conjuration

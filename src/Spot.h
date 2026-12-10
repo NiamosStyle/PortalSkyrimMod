@@ -21,4 +21,7 @@ namespace ps::Spot
 	void Install();    // kDataLoaded: event sinks + the Hollow Body hook
 	void OnFrame();    // main thread, from Portals::OnFrame
 	void Reset();      // kPreLoadGame: forget pending work without touching references
+	// From the UseSkill hook: true = the engine's cast XP of a spell that may still be refused is held
+	// back (paid out ~1.5 s later unless the cast is refused; see "Cast XP waits for the outcome").
+	bool HoldCastXP(RE::ActorValue a_skill, float a_points, RE::TESForm* a_object);
 }

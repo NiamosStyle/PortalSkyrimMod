@@ -2,6 +2,7 @@
 #include <span>
 
 #include "Focus.h"
+#include "HookOwner.h"
 #include "Fx.h"
 #include "PocketLedger.h"
 #include "Portals.h"
@@ -67,9 +68,79 @@ namespace ps::Spot
 			return d(rng);
 		}
 
-		// The cast already paid for a spell that found nothing to do: give the Magicka back.
+		// ---- Cast XP waits for the outcome -------------------------------------------------------
+		// The engine grants a spell's skill XP at the cast (Actor::UseSkill, object = the spell), before
+		// the effect decides whether it can act (2026-12-10: a refused Return to Anchor still trained
+		// Conjuration while Refund gave the Magicka back: free XP by recasting). So the XP of the spells
+		// that can be refused is held for kXPWait; Refund drops it, otherwise it is paid out then. A
+		// refusal that comes first is remembered for kXPWait and drops the XP that follows it.
+		using XPClock = std::chrono::steady_clock;
+		constexpr auto kXPWait = std::chrono::milliseconds(1500);
+		struct HeldXP
+		{
+			RE::FormID      spell;
+			RE::ActorValue  skill;
+			float           points;
+			XPClock::time_point at;
+		};
+		std::mutex                                          g_xpLock;
+		std::vector<HeldXP>                                 g_heldXP;
+		std::vector<std::pair<RE::FormID, XPClock::time_point>> g_refused;
+		thread_local bool                                   g_xpReplay = false;
+
+		bool Refusable(RE::FormID a_id)
+		{
+			for (const auto* s : { g.reach, g.longReach, g.exile, g.recall, g.map }) {
+				if (s && s->GetFormID() == a_id) {
+					return true;
+				}
+			}
+			return false;
+		}
+
+		void MarkRefused(RE::SpellItem* a_spell)
+		{
+			if (!a_spell || !Refusable(a_spell->GetFormID())) {
+				return;
+			}
+			const auto       id = a_spell->GetFormID();
+			std::scoped_lock lock(g_xpLock);
+			const auto       before = g_heldXP.size();
+			std::erase_if(g_heldXP, [&](const HeldXP& h) { return h.spell == id; });
+			if (g_heldXP.size() == before) {
+				g_refused.emplace_back(id, XPClock::now());  // the XP has not arrived yet
+			}
+			logger::info("[xp] {:08X} '{}' refused: its cast XP is {}", id, a_spell->GetName(), g_heldXP.size() == before ? "dropped when it comes" : "dropped");
+		}
+
+		void ReleaseHeldXP()
+		{
+			std::vector<HeldXP> pay;
+			{
+				std::scoped_lock lock(g_xpLock);
+				const auto       now = XPClock::now();
+				std::erase_if(g_refused, [&](const auto& r) { return now - r.second > kXPWait; });
+				std::erase_if(g_heldXP, [&](const HeldXP& h) {
+					if (now - h.at < kXPWait) {
+						return false;
+					}
+					pay.push_back(h);
+					return true;
+				});
+			}
+			for (const auto& h : pay) {
+				auto* spell = RE::TESForm::LookupByID(h.spell);
+				logger::info("[xp] {:08X} not refused: paying its cast XP {:+.2f}", h.spell, h.points);
+				g_xpReplay = true;
+				Player()->UseSkill(h.skill, h.points, spell);
+				g_xpReplay = false;
+			}
+		}
+
+		// The cast already paid for a spell that found nothing to do: give the Magicka back (and no XP).
 		void Refund(RE::SpellItem* a_spell)
 		{
+			MarkRefused(a_spell);
 			auto* player = Player();
 			if (a_spell && a_spell->GetSpellType() == RE::MagicSystem::SpellType::kSpell) {
 				const float cost = a_spell->CalculateMagickaCost(player);
@@ -213,8 +284,26 @@ namespace ps::Spot
 		// also false in EVERY interior and in combat (UESP; Game.psc), which made Recall refuse in
 		// every dungeon (2026-10-17). Recall and Map Portal both use the quest-lock-only check (Map Portal since
 		// 2026-11-19: it refused indoors the same way).
+		// Survival Mode (Creation Club, ccQDRSSE001-SurvivalMode.esl) re-locks fast travel every 5 s with the
+		// same Game.EnableFastTravel(false) that quests use (Survival_PlayerInfo.psc), so under it the lock is
+		// always on and a quest's lock can't be told apart. "Survival is on" = its global Survival_ModeEnabled
+		// (ESL local 0x826). No ESL (e.g. 1.5.97 without the CC content) = never on.
+		bool SurvivalOn()
+		{
+			auto* dh = RE::TESDataHandler::GetSingleton();
+			auto* glob = dh ? dh->LookupForm<RE::TESGlobal>(0x826, "ccQDRSSE001-SurvivalMode.esl") : nullptr;
+			return glob && glob->value >= 1.0f;
+		}
+
 		void IfFastTravelAllowed(RE::SpellItem* a_spell, std::function<void()> a_then, bool a_questLocksOnly = false)
 		{
+			if (Settings::Get().survivalAllowsTravel && SurvivalOn()) {
+				// User decision 2026-12-10: under Survival these always work (quest locks included; the
+				// SurvivalAllowsTravel switch is there for a quest that must not be left this way).
+				logger::info("[spot] Survival Mode is on and SurvivalAllowsTravel = true: the fast-travel lock is not checked");
+				Later([then = std::move(a_then)]() { then(); });
+				return;
+			}
 			auto* vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
 			const char* fn = a_questLocksOnly ? "IsFastTravelControlsEnabled" : "IsFastTravelEnabled";
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb{ new Callback([a_spell, fn, then = std::move(a_then)](bool a_ok) {
@@ -1693,6 +1782,7 @@ namespace ps::Spot
 			const auto                            site = dispatcher.address() + s.hit;
 			if (!matches(site, s.hitPrefix, s.hitSuffix)) {
 				logger::warn("[hollow] unexpected bytes at the hit call (id {} +{:#x}); Hollow Body is off (no patch written)", s.id, s.hit);
+				logger::warn("[hollow] at the hit call: already patched by another mod? found {}", HookOwner::Describe(site));
 				return;
 			}
 			// The three other calls in the same dispatcher.
@@ -1710,6 +1800,12 @@ namespace ps::Spot
 				logger::info("[hollow] on-hit spell hooks installed (perk spells of passed-through hits are skipped)");
 			} else {
 				logger::warn("[hollow] unexpected bytes at the on-hit spell calls; perk on-hit spells (e.g. Falmer poison) still pass Hollow Body");
+				for (const auto [name, at, ok] : { std::tuple{ "riders call", ridersSite, earlyOk }, std::tuple{ "perk call", perkSite, matches(perkSite, s.perkPrefix, {}) },
+						 std::tuple{ "end call", endSite, matches(endSite, s.endPrefix, {}) } }) {
+					if (!ok) {
+						logger::warn("[hollow] at the {}: already patched by another mod? found {}", name, HookOwner::Describe(at));
+					}
+				}
 			}
 			g_hitHook = true;
 			logger::info("[hollow] hit hook installed at {:#x}", site - REL::Module::get().base());
@@ -1915,9 +2011,28 @@ namespace ps::Spot
 		InstallHitHook();
 	}
 
+	bool HoldCastXP(RE::ActorValue a_skill, float a_points, RE::TESForm* a_object)
+	{
+		if (g_xpReplay || !a_object || !Refusable(a_object->GetFormID())) {
+			return false;
+		}
+		const auto       id = a_object->GetFormID();
+		std::scoped_lock lock(g_xpLock);
+		const auto       now = XPClock::now();
+		if (const auto it = std::find_if(g_refused.begin(), g_refused.end(), [&](const auto& r) { return r.first == id && now - r.second <= kXPWait; });
+			it != g_refused.end()) {
+			g_refused.erase(it);
+			logger::info("[xp] {:08X} '{}' was refused: its cast XP {:+.2f} dropped", id, a_object->GetName(), a_points);
+			return true;
+		}
+		g_heldXP.push_back({ id, a_skill, a_points, now });
+		return true;
+	}
+
 	void OnFrame()
 	{
 		InstallAddTargetHook();  // no-op once tried
+		ReleaseHeldXP();
 		UpdateDisarm();
 		UpdateArrivalFlash();
 		UpdatePickpocket();
@@ -1944,5 +2059,8 @@ namespace ps::Spot
 		g_linkThrottle = 0;
 		g_arrivalFlash = 0;
 		g_pick = {};
+		std::scoped_lock lock(g_xpLock);  // XP held from the game being left is not paid into the next one
+		g_heldXP.clear();
+		g_refused.clear();
 	}
 }

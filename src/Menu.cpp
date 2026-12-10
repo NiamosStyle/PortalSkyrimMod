@@ -129,6 +129,9 @@ namespace ps::Menu
 			Check("Immersive Roleplay", &g_draft.immersiveRoleplay,
 				"You are turning into the Spot: Hollow Body's spots stay on you all the time, and people now and then say you look sick. "
 				"A hidden disease with no effect does that; shrines, potions and spells can't cure it. Hollow Body still works as before.");
+			Check("Survival Mode: allow Map Portal and Return to Anchor", &g_draft.survivalAllowsTravel,
+				"With Survival Mode on, Map Portal and Return to Anchor work even though fast travel is off. "
+				"They then also ignore quests that lock fast travel: switch this off during such a quest. Without Survival Mode it does nothing.");
 			Slider("Conjuration XP per Falling Stone hit", &g_draft.fallingStoneSkillXP, 0.0f, 100.0f, "%.1f",
 				"Skill experience when a Falling Stone comes down on its target. Casting it, or missing, gives none. 0 = none.");
 			Slider("Conjuration XP per fall kill", &g_draft.fallKillXP, 0.0f, 100.0f, "%.1f",

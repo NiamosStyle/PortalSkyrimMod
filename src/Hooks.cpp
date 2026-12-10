@@ -1,6 +1,7 @@
 #include "Hooks.h"
 
 #include "Portals.h"
+#include "Spot.h"
 #include "Ward.h"
 
 #include <MinHook.h>
@@ -77,6 +78,9 @@ namespace ps::Hooks
 		{
 			static void thunk(RE::PlayerCharacter* a_this, RE::ActorValue a_av, float a_points, RE::TESForm* a_object)
 			{
+				if (Spot::HoldCastXP(a_av, a_points, a_object)) {
+					return;
+				}
 				if (Ward::Get().FilterSkillXP("UseSkill", a_av, a_points, a_object, _ReturnAddress())) {
 					return;
 				}

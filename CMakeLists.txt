@@ -46,6 +46,7 @@ add_commonlibsse_plugin(
 		src/Roleplay.cpp
 		src/Ward.cpp
 		src/Hooks.cpp
+		src/HookOwner.cpp
 		src/Portals.cpp
 		src/Runes.cpp
 		src/Rock.cpp

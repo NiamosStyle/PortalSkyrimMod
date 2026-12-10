@@ -11,6 +11,131 @@ task touches one of those areas.
 
 ## START HERE (updated 2026-11-28, end of the long session)
 
+### Planned for 1.0.2 (not started)
+
+- **Ice Storm doesn't go through portals (user report, 2026-12-10).** Not a bug in transit: an unsupported projectile
+  type. Ice Storm is a **Cone** projectile (type 16; docs/WARD_BEAMS.md table, read from Skyrim.esm), and transit is
+  hooked only on `MissileProjectile` and `ArrowProjectile` (src/Hooks.cpp:131-132; Flame/Beam get a trace hook for the
+  ward only, Cone nothing). Same class, also not carried: Blizzard and every Cone shout (Unrelenting Force, Fire/Frost
+  Breath, Disarm, ...), Flame streams (Flames, Frostbite, Drain Life) and Beams (Sparks, Lightning Bolt, Chain
+  Lightning). A Cone is a growing sphere from a fixed origin (`ConeProjectile`: origin, coneAngleTangent, growing
+  collisionShape), so "move it" doesn't fit; the likely way is WARD_BEAMS.md Method 1 (swallow at the entry portal,
+  re-cast the same spell from the exit portal, as the original caster). Check the README/description wording
+  ("missile spells") so it doesn't promise every spell. **DECIDED (user, 2026-12-10): 1.0.2 carries Cones, Flame
+  streams AND Beams; every one of them gets tested in game.**
+
+- **Map Portal refuses under Survival Mode (user report, 2026-12-10).** Cause (read from code, not yet reproduced):
+  `IfFastTravelAllowed` (src/Spot.cpp) asks `Game.IsFastTravelControlsEnabled`, which is false after any script's
+  `EnableFastTravel(false)`. Survival Mode (ccQDRSSE001-SurvivalMode.esl, CC/AE content: installed on 1.7.104 here)
+  switches fast travel off that way, so it looks exactly like a quest lock -> "Something here keeps your portals from
+  opening." + refund. **Return to Anchor (Recall) uses the same check, so it is almost certainly hit too.** Fix idea:
+  when Survival is on (its "mode enabled" global; look up the record, don't guess the FormID; the ESL may be absent,
+  so the lookup must handle none), don't treat the fast-travel lock as a quest lock... but then real quest locks
+  under Survival get through. Find how to tell them apart (e.g. does Survival only lock when its own fast-travel
+  option is off? read its scripts) before building. Repro first on 1.7.104 with Survival on.
+  **Survival's scripts read (2026-12-10, decompiled from ccQDRSSE001-SurvivalMode.bsa):** quest
+  Survival_PlayerInfoQuest (ESL local 0x897, script Survival_PlayerInfo) runs while Survival is on and every 5 s calls
+  `Game.EnableFastTravel(false)` (exceptions: within 650 u of an Apocrypha Black Book, or riding a dragon); turning
+  Survival off calls `EnableFastTravel(true)`. So while Survival is on the engine flag is ALWAYS false and a quest lock
+  cannot be seen through it. "Survival is on" = GLOB `Survival_ModeEnabled`, ESL local **0x826**
+  (`TESDataHandler::LookupForm(0x826, "ccQDRSSE001-SurvivalMode.esl")`; null when the ESL is absent, e.g. 1.5.97).
+  The ESL is CC content listed in Skyrim.ccc, so it loads in every 1.7.104 profile.
+  **REPRODUCED 2026-12-10 on 1.7.104** (Portal Spheres Test profile, Survival switched on from the menu; DevBench:
+  Survival_ModeEnabled = 1, Game.IsFastTravelControlsEnabled = false, outdoors, not in combat): Map Portal AND Return
+  to Anchor both refused (log `[spot] Game.IsFastTravelControlsEnabled -> false`, 07:10:20 and 07:10:31).
+  **Side bug found:** the refused Return to Anchor still granted Conjuration XP (ONE grant: the engine's UseSkill +1;
+  the AddSkillExperience line at PortalSpheres.dll+5FB4D is our UseSkill hook calling through, not a second grant)
+  while Refund gave the magicka back: free XP by recasting under any fast-travel lock.
+  **BUILT 2026-12-10 (DLL 8159a6a4, uncommitted, NOT yet deployed/tested):** `SurvivalAllowsTravel` (INI [Powers],
+  default true; F1 "Survival Mode: allow Map Portal and Return to Anchor"): with Survival on, IfFastTravelAllowed
+  skips the check (quest locks too: user decision). Cast XP of Reach Through, Long Reach, Exile, Return to Anchor
+  and Map Portal is held 1.5 s in the UseSkill hook (Spot::HoldCastXP); any Refund of that spell drops it, else it is
+  paid then (log `[xp] ... refused` / `not refused: paying`). Falling Stone not included: casting it gives no XP.
+  **TESTED 2026-12-10 on 1.7.104 (8159a6a4 deployed, Survival_ModeEnabled = 1): PASS** -- Map Portal under Survival
+  works (bypass line, travelled); Return to Anchor works, XP held then paid 1.5 s later (+1.00, meter 2604.52 ->
+  2607.67); F1 switch off -> Return to Anchor refused, `[xp] ... refused: its cast XP is dropped`, no grant, no meter
+  change. Not yet: Recall with no anchor; Reach Through success; 1.5.97 (no Survival ESL: lookup must return null).
+  **DECIDED (user, 2026-12-10): Map Portal and Return to Anchor ALWAYS work under Survival Mode** ("if someone is
+  downloading our mod, they want to use it"). REVISED same day: they also ignore quest locks under Survival, and an
+  INI/F1 switch (default: allowed) lets a player turn that off during a quest that locks fast travel.
+  (Also decided: no "how to find your logs" line in the README.)
+
+- **Tell the player when see-through fails to start (user-approved 2026-12-10).** Today `View::Install` only writes
+  to the log when it returns false (a hook refused at its prologue check, `SeeThrough = false`, MH_Initialize failed),
+  and the pass's "exception twice" shutdown is log-only too, so players just see plain balls and file a bug with no
+  log. Add a one-time HUD message on the first load, e.g. "Portal Spheres: see-through portals are off, see
+  PortalSpheres.log". Not for `SeeThrough = false` (the player chose that). Test: force a refused hook on 1.7.104.
+- **Open report behind it (2026-12-10):** a 1.5.97 user on 1.0.1 gets plain balls, no picture, both portals, vanilla
+  Riverwood too (screenshot: swirl + dark throat only). Waiting on their PortalSpheres.log + skse64.log. Leading
+  guess: another plugin already patched the frame function (36559), Main::RenderWorld (107142) or
+  BuildCameraStateData (77520), so the prologue check refused. If so, consider chaining over a leading jmp instead of
+  refusing, tested with that mod in the 1.5.97 copy. Other candidates: a stale 1.0.0 DLL winning in their MO2, or
+  `SeeThrough = false`. The Mesh Replacer Summon Effects mod they mentioned is ruled out (it only replaces
+  meshes/magic/summon*targetfx.nif; our balls use meshes/PortalSpheres/, and the picture is drawn by the DLL).
+  Their setup = wskeever's BSDiff downgrader from 1.7.104: exact 1.5.97 exe, but it KEEPS the 1.7.104 masters + AE
+  content (so BEES installed) and puts in the **1.6.1170 `Skyrim - Shaders.bsa`** (md5 b8e44602...). Our 1.5.97 test
+  copy (Steam depots) has its own 1.5.97 Shaders.bsa (c71dd1d9...), no BEES, 1.5.97 masters: none of that was tested.
+  If their log says "see-through portals ready" with no pass errors, repro by giving the 1.5.97 copy the 1.6.1170
+  Shaders.bsa as an MO2 test mod.
+  **LOG RECEIVED 2026-12-10 -- cause CONFIRMED: hook clash.** `State::BuildCameraStateData (id 75711) at
+  0x7ff7f049d130: unexpected first bytes E9 C3 3D 4C BF CC CC 48 89 68 10 48 89 70 18 48 -- not hooked`, then
+  "see-through portals are off". Another plugin already put a 5-byte `jmp` (to 0x7ff7af960ef8, ~1 GB below the exe:
+  a hook relay page) over the first two instructions (`48 8B C4` + `48 89 58 08`, 7 bytes; the 2 spare bytes padded
+  with CC). Bytes 7..15 match ours exactly, so it IS the right function. Shaders/BEES/downgrade ruled out. Which mod:
+  unknown (needs their skse64.log). Fix for 1.0.2: in `InstallHook`'s prologue check, accept a leading E9 jmp (or
+  FF 25 abs jmp) when the REST of the expected bytes match, log "already hooked by <module> -- chaining"
+  (GetModuleHandleExW FROM_ADDRESS on the jmp target, following a relay page's FF 25 once), and let MinHook hook over
+  it (its trampoline turns a leading rel32 jmp into an absolute one). Apply to all four hooks. Test with that mod in
+  the 1.5.97 copy before shipping.
+  **skse64.log received (same session: imagebase 7FF7EF720000).** SKSE 2.0.20, ~90 plugins, German game. The log
+  can't name the hooker (relay page). Suspects, best first: **RealisticReflectionsMirrors.dll** (+
+  MirrorsOfSkyrimDependencyGuard.dll): a mirror mod renders a second, reflected view, the same job as our see-through,
+  which is exactly what needs BuildCameraStateData; then TrueDirectionalMovement.dll (camera; never tested with us);
+  then render mods FasterShadows, SkyrimPrecombines, GroundFog. Community Shaders 2.0.0 is on in our "Portal Spheres
+  Test" profile and see-through works there on 1.7.104, so it is cleared on AE (its SE path not proven).
+  **Mirror mod RULED OUT (reporter switched it off: still no see-through).** Only skee64 (RaceMenu) took memory from
+  SKSE's own branch pool ("plugin 72 allocated 512 bytes"), a weak lead. Next: a diagnostic build that names the
+  module owning the jump target (the 1.0.2 logging, without the chaining), instead of the reporter bisecting ~90 DLLs.
+  **BUILT 2026-12-10 (DLL 6378afb1, deployed to the main MO2, uncommitted):** `src/HookOwner.{h,cpp}`:
+  `HookOwner::Describe(addr)` follows E9/E8/EB, FF 25 [rip] and mov rax/r11 imm64 + jmp (each read checked with
+  VirtualQuery, max 5 jumps) and names the DLL the code ends in (GetModuleHandleExW). Logged after every refused
+  see-through hook (`[view] <name>: found ...`) and every Hollow Body call-site mismatch (`[hollow] at the ...`).
+  Self-check each launch: `[view] owner check on our own hook: ...` must name PortalSpheres.dll (our MinHook
+  patch has the same shape as another mod's). **Self-check PASSED 2026-12-10 on 1.7.104:** all 5 hooks read as
+  `a jump to <relay> -> <addr>, in PortalSpheres.dll (+0x94...)` (E9 to a MinHook relay no DLL owns, then FF 25 into
+  our DLL: the same shape as the reporter's patch). Wording then changed (text only: no "that mod patched it first" in
+  Describe; the callers say "already patched by another mod?"). Not tested yet against a real foreign hook.
+  **Riftweaver 0.1.0 alongside us (1.7.104, 2026-12-10, test only):** both hook at kDataLoaded; we load first
+  (alphabetical), so OUR 5 hooks went in and see-through worked, while Riftweaver refused 5 of its own (frame fn,
+  RenderWorld, BuildCameraStateData = ours; shadow maps 108492 + SetupAndDrawPass 107644 = some OTHER mod in that
+  profile, E9 ... CC patches): its init says `frame hook ok=false ... view hook ok=false`. So the two see-through
+  mods exclude each other: whichever hooks first wins. Next: load Riftweaver first (rename its DLL with a leading
+  '!') to see OUR refusal name Riftweaver.dll.
+  **DONE: owner logging PASSED on a real foreign hook (DLL bcdaf1b2, !Riftweaver.dll loading first):**
+  `[view] State::BuildCameraStateData: already patched by another mod? found a jump to 0x7ff734a70f15 ->
+  0x7ffeea98c1a0, in !Riftweaver.dll (+0x8c1a0)`, then see-through off. Riftweaver's own view hooks all went in, and
+  it gave its two spells this time (HasSpell true; missing in the first run, when it lost the hooks to us).
+  Gap: InstallHook stops at the FIRST refused hook (Build is checked first), so RenderWorld and the frame function,
+  also taken by Riftweaver, were never reported. Better: check all prologues first and log every clash.
+  **Then casting Riftweaver's portals CRASHED (crash-2026-12-10-07-48-03.log):** EXCEPTION_ACCESS_VIOLATION executing
+  heap memory 0x022589E9E680, called from SetupAndDrawPass (107644+0x8D) in the shadow-map pass (108489), under
+  Community Shaders' LightLimitFix and !Riftweaver.dll's frame hook. PortalSpheres.dll is NOT in the call stack.
+  SetupAndDrawPass's start was already patched by a third mod (Riftweaver couldn't hook it: `shadow hooks:
+  SetupAndDrawPass false`). Reading: a Riftweaver + Community Shaders problem (~75%), not ours; A/B with Portal
+  Spheres off would settle it -> SETTLED by the user: Riftweaver crashed the same way with Portal Spheres DISABLED.
+  Not ours; no fix (the two mods already exclude each other's see-through). Untidy on our side: when the required hooks are refused, the two OPTIONAL hooks
+  installed before them (water stage; NiNode::OnVisible with CullTests) stay in place. They pass straight through
+  while see-through is off, but 1.0.2 should check every prologue first and install nothing unless all are free.
+  **BUILT (DLL 762f86cd, not deployed yet):** View::Install now runs CheckHook on all 3 required hooks first (each
+  refusal logged with its owner), installs NOTHING if any is refused (optional water-stage / OnVisible too, cull tests
+  off), and if a MinHook call fails midway takes our applied hooks out again (MH_DisableHook each; never
+  MH_ALL_HOOKS: Hooks.cpp's XP hook is MinHook too). Test: with !Riftweaver first -> 3 refusals naming it, no
+  `[view] hooked` lines; without Riftweaver -> all hooked, see-through works.
+  **Test 1 PASSED 2026-12-10 (762f86cd deployed, !Riftweaver first):** 3 refusals, each `in !Riftweaver.dll (+...)`
+  (Build +0x8c1a0, RenderWorld +0x3b480, frame +0x3aff0), then `3 of 3 engine hooks can't be installed ... none of
+  their hooks was installed`; no `[view] hooked` line. **Test 2 (Riftweaver off, regression):** all 5 hooks in, each
+  self-check names PortalSpheres.dll, `see-through portals ready` (PASS: the user saw the picture in game).
+
 ### 2026-12-05: v1.0.0 RELEASED to this public repo (tag v1.0.0). This repo is now where all work happens.
 
 - The old private repo (`PortalSpheres-private-archive`) is frozen. Its untracked `research/cull-bug-*` captures stay there.

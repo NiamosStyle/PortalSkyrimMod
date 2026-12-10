@@ -134,6 +134,8 @@ namespace ps
 		constexpr BoolKey kPowersBools[] = {
 			{ "ImmersiveRoleplay", &Settings::immersiveRoleplay,
 				"true = you are turning into the Spot: Hollow Body's spots stay on you all the time, and people say you look sick (a hidden disease with no effect; cures can't remove it)." },
+			{ "SurvivalAllowsTravel", &Settings::survivalAllowsTravel,
+				"true = with Survival Mode on, Map Portal and Return to Anchor work even though fast travel is off. They then also ignore quests that lock fast travel: set false during such a quest. Without Survival Mode this does nothing. Applies at once." },
 		};
 		constexpr FloatKey kFallKills[] = {
 			{ "FallKillXP", &Settings::fallKillXP,

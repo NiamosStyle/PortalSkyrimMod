@@ -1,5 +1,6 @@
 #include "View.h"
 
+#include "HookOwner.h"
 #include "Portals.h"
 #include "Settings.h"
 
@@ -420,12 +421,14 @@ namespace ps::View
 		}
 
 		// ---- hooks ----
-		bool InstallHook(const HookSpec& a_spec, void* a_detour, void** a_original)
+		// The address to hook, or 0 (logged) when the function can't be hooked: no id for this game version, or
+		// not the first bytes we expect (usually another mod patched it first; HookOwner names that mod).
+		std::uintptr_t CheckHook(const HookSpec& a_spec)
 		{
 			const auto id = Id(a_spec.id);
 			if (id == 0) {
 				logger::error("[view] {} (AE id {}): no id for this game version -- not hooked", a_spec.name, a_spec.id);
-				return false;
+				return 0;
 			}
 			const bool  seOwn = !REL::Module::IsAE() && std::any_of(a_spec.sePrologue.begin(), a_spec.sePrologue.end(), [](auto b) { return b != 0; });
 			const auto& want = seOwn ? a_spec.sePrologue : a_spec.prologue;
@@ -437,8 +440,18 @@ namespace ps::View
 					got += std::format("{:02X} ", bytes[i]);
 				}
 				logger::error("[view] {} (id {}) at {:#x}: unexpected first bytes {}-- not hooked", a_spec.name, id, addr, got);
-				return false;
+				logger::error("[view] {}: already patched by another mod? found {}", a_spec.name, HookOwner::Describe(addr));
+				return 0;
 			}
+			return addr;
+		}
+
+		std::vector<std::uintptr_t> g_applied;  // our hooks in place (taken out again if the set can't be completed)
+
+		bool ApplyHook(const HookSpec& a_spec, std::uintptr_t a_addr, void* a_detour, void** a_original)
+		{
+			const auto addr = a_addr;
+			const auto id = Id(a_spec.id);
 			if (const auto st = MH_CreateHook(reinterpret_cast<void*>(addr), a_detour, a_original); st != MH_OK) {
 				logger::error("[view] {}: MH_CreateHook failed: {}", a_spec.name, MH_StatusToString(st));
 				return false;
@@ -447,7 +460,10 @@ namespace ps::View
 				logger::error("[view] {}: MH_EnableHook failed: {}", a_spec.name, MH_StatusToString(st));
 				return false;
 			}
+			g_applied.push_back(addr);
 			logger::info("[view] hooked {} (id {}) at {:#x}", a_spec.name, id, addr);
+			// Self-check of the owner finder on a patch we know: our own hook must read as PortalSpheres.dll.
+			logger::info("[view] owner check on our own hook (must name PortalSpheres.dll): {}", HookOwner::Describe(addr));
 			return true;
 		}
 
@@ -3328,24 +3344,48 @@ float4 PSFog(float4 pos : SV_Position) : SV_Target
 			logger::warn("[view] CullTests is set, but the cull test tools are AE only; off on {}", REL::Module::get().version().string());
 			g_cullTestsOn = false;
 		}
+		// Check EVERY required hook before touching any (2026-12-10): a log then names every mod that got there
+		// first, not only the first clash, and a refused set leaves no hook of ours behind (the optional ones
+		// used to stay in place).
+		const auto build = CheckHook(kBuild);
+		const auto renderWorld = CheckHook(kRenderWorld);
+		const auto frame = CheckHook(kFrame);
+		if (!build || !renderWorld || !frame) {
+			g_disabled = true;
+			g_cullTestsOn = false;
+			logger::error("[view] {} of 3 engine hooks can't be installed on {} (see above); see-through portals are off, and none of their hooks was installed",
+				(build ? 0 : 1) + (renderWorld ? 0 : 1) + (frame ? 0 : 1), REL::Module::get().version().string());
+			return false;
+		}
 		if (g_cullTestsOn) {
 			logger::warn("[view] CULL TESTS ON (PortalSpheres_Test.ini): Home cycles the test modes, Print Screen writes a capture to {}", g_dumpDir);
-			if (!InstallHook(kNodeOnVisible, reinterpret_cast<void*>(&Hook_NodeOnVisible), reinterpret_cast<void**>(&g_origNodeOnVisible))) {
+			const auto at = CheckHook(kNodeOnVisible);
+			if (!at || !ApplyHook(kNodeOnVisible, at, reinterpret_cast<void*>(&Hook_NodeOnVisible), reinterpret_cast<void**>(&g_origNodeOnVisible))) {
 				g_origNodeOnVisible = nullptr;  // the capture visit trace needs it (see Hook_NodeOnVisible)
 			}
 		} else {
 			logger::info("[view] cull tests off");
 		}
 		// optional (water test only): it only acts while a pass has asked for the copies
-		if (!InstallHook(kWaterStage, reinterpret_cast<void*>(&Hook_WaterStage), reinterpret_cast<void**>(&g_origWaterStage))) {
+		if (const auto at = CheckHook(kWaterStage);
+			!at || !ApplyHook(kWaterStage, at, reinterpret_cast<void*>(&Hook_WaterStage), reinterpret_cast<void**>(&g_origWaterStage))) {
 			g_origWaterStage = nullptr;
 		}
-		// the build hook first: it only acts while a virtual pass has the oblique plane armed
-		if (!InstallHook(kBuild, reinterpret_cast<void*>(&Hook_Build), reinterpret_cast<void**>(&g_origBuild)) ||
-			!InstallHook(kRenderWorld, reinterpret_cast<void*>(&Hook_RenderWorld), reinterpret_cast<void**>(&g_origRenderWorld)) ||
-			!InstallHook(kFrame, reinterpret_cast<void*>(&Hook_Frame), reinterpret_cast<void**>(&g_origFrame))) {
-			g_disabled = true;  // a half-installed set must not run: the frame hook is last, so nothing renders
-			logger::error("[view] not all engine hooks could be installed on {}; see-through portals are off", REL::Module::get().version().string());
+		// the build hook first: it only acts while a virtual pass has the oblique plane armed; the frame hook last, so
+		// nothing renders before the set is complete
+		if (!ApplyHook(kBuild, build, reinterpret_cast<void*>(&Hook_Build), reinterpret_cast<void**>(&g_origBuild)) ||
+			!ApplyHook(kRenderWorld, renderWorld, reinterpret_cast<void*>(&Hook_RenderWorld), reinterpret_cast<void**>(&g_origRenderWorld)) ||
+			!ApplyHook(kFrame, frame, reinterpret_cast<void*>(&Hook_Frame), reinterpret_cast<void**>(&g_origFrame))) {
+			g_disabled = true;  // a half-installed set must not run: take ours out again
+			for (const auto at : g_applied) {
+				MH_DisableHook(reinterpret_cast<void*>(at));
+			}
+			g_origNodeOnVisible = nullptr;
+			g_origWaterStage = nullptr;
+			g_cullTestsOn = false;
+			logger::error("[view] not all engine hooks could be installed on {}; see-through portals are off ({} of ours taken out again)",
+				REL::Module::get().version().string(), g_applied.size());
+			g_applied.clear();
 			return false;
 		}
 		logger::info("[view] see-through portals ready");
