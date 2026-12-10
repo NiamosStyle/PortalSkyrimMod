@@ -11,7 +11,20 @@ task touches one of those areas.
 
 ## START HERE (updated 2026-11-28, end of the long session)
 
-### Planned for 1.0.2 (not started)
+### 1.0.2 (release in progress, 2026-12-10) and 1.0.3
+
+- **1.0.2 = Survival + no XP for refused casts + owner logging + on-screen notice** (user, 2026-12-10: ship it so
+  reports come with better logs). Version bumped, CHANGELOG + README written. **Cones/streams/beams -> 1.0.3.**
+  Chaining over another mod's hook: later, once a reporter's log names a mod worth chaining onto. No README line
+  about Riftweaver (user: unnecessary).
+- **On-screen notice BUILT (f2a3c0d3, not yet seen in game):** View::Failed() on any start failure except
+  SeeThrough = false (and on the two-exceptions shutdown) -> one HUD message per session after the first load
+  (`View::OnGameLoaded` from kPostLoadGame/kNewGame). SEEN in game on 1.7.104 (first as a HUD note: too small,
+  user -> now RE::DebugMessageBox). Test switch `ForceSeeThroughFail = true` in PortalSpheres_Test.ini forces the
+  refused path (for the 1.5.97 / 1.6.1170 checks). **Release review 2026-12-10** (baseline = Nexus zip 1.0.1):
+  D1 Map Portal removed from the changelog XP line (powers give no XP); D2 commit before zip; D3 date set; D4 keep
+  the owner self-check lines; D5 keep the test switch. S1: refused Reach Through (no lock) and Exile (Balgruuf,
+  essential) both `refused: its cast XP is dropped`, no grant, no meter change: PASS.
 
 - **Ice Storm doesn't go through portals (user report, 2026-12-10).** Not a bug in transit: an unsupported projectile
   type. Ice Storm is a **Cone** projectile (type 16; docs/WARD_BEAMS.md table, read from Skyrim.esm), and transit is
@@ -21,7 +34,7 @@ task touches one of those areas.
   Lightning). A Cone is a growing sphere from a fixed origin (`ConeProjectile`: origin, coneAngleTangent, growing
   collisionShape), so "move it" doesn't fit; the likely way is WARD_BEAMS.md Method 1 (swallow at the entry portal,
   re-cast the same spell from the exit portal, as the original caster). Check the README/description wording
-  ("missile spells") so it doesn't promise every spell. **DECIDED (user, 2026-12-10): 1.0.2 carries Cones, Flame
+  ("missile spells") so it doesn't promise every spell. **DECIDED (user, 2026-12-10): 1.0.3 (moved from 1.0.2) carries Cones, Flame
   streams AND Beams; every one of them gets tested in game.**
 
 - **Map Portal refuses under Survival Mode (user report, 2026-12-10).** Cause (read from code, not yet reproduced):

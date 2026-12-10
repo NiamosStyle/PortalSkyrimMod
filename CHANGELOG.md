@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.2 (2026-12-10)
+
+- **Survival Mode**: Return to Anchor and Map Portal now work while Survival Mode is on (it keeps fast travel off).
+  New setting `SurvivalAllowsTravel` (F1 > Other powers, INI `[Powers]`, default on); with it on they also ignore
+  quests that lock fast travel, so switch it off during such a quest. No effect without Survival Mode.
+- **No skill XP for refused casts**: Reach Through, Long Reach, Exile and Return to Anchor gave Conjuration XP even
+  when they refused and gave the Magicka back. Their XP now waits until the cast has worked.
+- **See-through portals that can't start now say so**: a message on screen once per session, and the log names the
+  mod that changed the game code first (for example `already patched by another mod? found a jump ..., in
+  SomeMod.dll`). Every clash is listed, and none of the see-through hooks is installed unless all of them can be.
+
 ## 1.0.1 (2026-12-08)
 
 - **Skyrim SE 1.5.97**: see-through portals and Hollow Body now work there too (they were switched off). One DLL for

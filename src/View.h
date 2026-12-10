@@ -15,6 +15,10 @@ namespace ps::View
 	// (Geotide/Riftweaver, GPL-3); this is an independent implementation of it. See docs/SEE-THROUGH.md.
 	bool Install();  // kDataLoaded: hooks the frame, the world pass and the camera build. False = off.
 
+	// kPostLoadGame / kNewGame: if see-through could not start (anything but SeeThrough = false), tell the
+	// player once per session on screen, so a bug report comes with the log that says why.
+	void OnGameLoaded();
+
 	// Community Shaders is loaded (checked once): the picture's fog needs it. The menu greys the fog option out without it.
 	bool CommunityShadersLoaded();
 }

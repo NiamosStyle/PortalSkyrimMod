@@ -183,6 +183,28 @@ namespace ps::View
 		bool        g_cullTestsOn{ false };
 		std::string g_dumpDir;  // <SKSE log folder>/PortalSpheres_dumps/ (forward slashes, trailing slash)
 
+		// A `Name = true` (or 1) line in PortalSpheres_Test.ini (next to PortalSpheres.log; never shipped).
+		bool ReadTestSwitch(std::string_view a_name)
+		{
+			const auto dir = SKSE::log::log_directory();
+			if (!dir) {
+				return false;
+			}
+			std::ifstream in(*dir / "PortalSpheres_Test.ini");
+			std::string   line;
+			const auto    on1 = std::format("{}=true", a_name), on2 = std::format("{}=1", a_name);
+			while (std::getline(in, line)) {
+				if (line.starts_with(';') || line.starts_with('#')) {
+					continue;
+				}
+				std::erase_if(line, [](char c) { return c == ' ' || c == '\t' || c == '\r'; });
+				if (line == on1 || line == on2) {
+					return true;
+				}
+			}
+			return false;
+		}
+
 		bool ReadCullTestSwitch()
 		{
 			const auto dir = SKSE::log::log_directory();
@@ -190,18 +212,7 @@ namespace ps::View
 				return false;
 			}
 			g_dumpDir = (*dir / "PortalSpheres_dumps").generic_string() + "/";
-			std::ifstream in(*dir / "PortalSpheres_Test.ini");
-			std::string   line;
-			while (std::getline(in, line)) {
-				if (line.starts_with(';') || line.starts_with('#')) {
-					continue;
-				}
-				std::erase_if(line, [](char c) { return c == ' ' || c == '\t' || c == '\r'; });
-				if (line == "CullTests=true" || line == "CullTests=1") {
-					return true;
-				}
-			}
-			return false;
+			return ReadTestSwitch("CullTests");
 		}
 
 		// TEST (2026-11-29): with both balls on screen near big water, the SECOND picture of a frame loses everything
@@ -447,6 +458,34 @@ namespace ps::View
 		}
 
 		std::vector<std::uintptr_t> g_applied;  // our hooks in place (taken out again if the set can't be completed)
+
+		// See-through failed to start or switched itself off (not SeeThrough = false: the player chose that).
+		// Players only saw plain balls and reported "not see-through" with no log (2026-12-10), so say it once.
+		std::atomic<bool> g_startFailed{ false };
+		std::atomic<bool> g_gameLoaded{ false };
+		std::atomic<bool> g_told{ false };
+
+		void TellPlayer()
+		{
+			if (!g_startFailed || !g_gameLoaded || g_told.exchange(true)) {
+				return;
+			}
+			SKSE::GetTaskInterface()->AddTask([]() {
+				// A message box, not a HUD notification: the notification was too small to read (user, 2026-12-10).
+				RE::DebugMessageBox(
+					"Portal Spheres: see-through portals are off this session.\n\n"
+					"Portals still work; you just can't see through them. Usually another mod changed the same part of the "
+					"game first. PortalSpheres.log (My Games/Skyrim Special Edition/SKSE) names it: please include that file "
+					"in a bug report.");
+				logger::info("[view] told the player in a message box that see-through portals are off");
+			});
+		}
+
+		void Failed()
+		{
+			g_startFailed = true;
+			TellPlayer();
+		}
 
 		bool ApplyHook(const HookSpec& a_spec, std::uintptr_t a_addr, void* a_detour, void** a_original)
 		{
@@ -2377,6 +2416,7 @@ namespace ps::View
 				if (g_exceptions >= 2) {
 					g_disabled = true;
 					logger::error("[view] the pass raised an exception twice; see-through views are off for this session");
+					Failed();
 					RestoreSelfView();
 					WaterRestore();
 					return;
@@ -3335,6 +3375,7 @@ float4 PSFog(float4 pos : SV_Position) : SV_Target
 		// (2026-12-08); the hooks' prologue checks refuse functions that changed. docs/VERSIONS.md.
 		if (const auto st = MH_Initialize(); st != MH_OK && st != MH_ERROR_ALREADY_INITIALIZED) {
 			logger::error("[view] MH_Initialize failed: {}", MH_StatusToString(st));
+			Failed();
 			return false;
 		}
 		// Cull-bug test tools: only with CullTests = true in PortalSpheres_Test.ini (see g_cullTestsOn). AE only: their
@@ -3350,11 +3391,18 @@ float4 PSFog(float4 pos : SV_Position) : SV_Target
 		const auto build = CheckHook(kBuild);
 		const auto renderWorld = CheckHook(kRenderWorld);
 		const auto frame = CheckHook(kFrame);
-		if (!build || !renderWorld || !frame) {
+		// TEST ONLY (2026-12-10): ForceSeeThroughFail = true in PortalSpheres_Test.ini takes the refused path below with
+		// the real hooks free, so the message box and the log can be checked on every game version without a clashing mod.
+		const bool forced = ReadTestSwitch("ForceSeeThroughFail");
+		if (forced) {
+			logger::warn("[view] TEST: ForceSeeThroughFail is set in PortalSpheres_Test.ini: acting as if the hooks were refused");
+		}
+		if (forced || !build || !renderWorld || !frame) {
 			g_disabled = true;
 			g_cullTestsOn = false;
 			logger::error("[view] {} of 3 engine hooks can't be installed on {} (see above); see-through portals are off, and none of their hooks was installed",
 				(build ? 0 : 1) + (renderWorld ? 0 : 1) + (frame ? 0 : 1), REL::Module::get().version().string());
+			Failed();
 			return false;
 		}
 		if (g_cullTestsOn) {
@@ -3386,9 +3434,16 @@ float4 PSFog(float4 pos : SV_Position) : SV_Target
 			logger::error("[view] not all engine hooks could be installed on {}; see-through portals are off ({} of ours taken out again)",
 				REL::Module::get().version().string(), g_applied.size());
 			g_applied.clear();
+			Failed();
 			return false;
 		}
 		logger::info("[view] see-through portals ready");
 		return true;
+	}
+
+	void OnGameLoaded()
+	{
+		g_gameLoaded = true;
+		TellPlayer();
 	}
 }

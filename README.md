@@ -370,7 +370,12 @@ Settings under `[Ward]` and F1 -> Powers. Design notes, measurements and test lo
 
 Return to Anchor and Map Portal refuse only while a quest has switched fast travel off (they ask Papyrus's own
 `Game.IsFastTravelControlsEnabled()`; `IsFastTravelEnabled()` is also false in every interior and in combat,
-so they work there). Spells that find nothing to act on give their Magicka back.
+so they work there). Spells that find nothing to act on give their Magicka back, and give no skill XP for that cast.
+
+**Survival Mode** (Creation Club) keeps fast travel switched off the same way a quest does. With
+`SurvivalAllowsTravel` on (F1 > Other powers, INI `[Powers]`, default on), Return to Anchor and Map Portal work while
+Survival Mode is on, and then also ignore quests that lock fast travel: switch it off during such a quest. Without
+Survival Mode the setting does nothing.
 
 ### Immersive Roleplay (F1 > Other powers; INI `[Powers] ImmersiveRoleplay`, default off)
 
@@ -400,9 +405,9 @@ Everything trains **Conjuration**. "Points" are skill uses before Conjuration's 
 | Source | Points | Where it comes from | Status |
 |---|---|---|---|
 | Blue / Orange Portal, Blue / Orange Rune | ~0 per cast | effect skill usage 0.15 x base cost 1 (the user's choice: portals can't be spammed for levels) | measured |
-| Long Reach | 1 per cast, even when it fails | engine, from the effect | measured |
+| Long Reach | 1 per cast that works; 0 when it is refused (from 1.0.2) | engine, from the effect | measured |
 | Reach Through | 2 per cast | engine | measured |
-| Return to Anchor | 1 per cast | engine | measured |
+| Return to Anchor | 1 per cast that works; 0 when it is refused (from 1.0.2) | engine | measured 2026-12-10 |
 | Exile | ~74 on a hit, 0 on a miss | engine formula | not measured |
 | Disarm Portal | on a hit only (effect skill usage 1.0, aimed at an actor) | engine | not measured |
 | Hollow Body | 0 for casting; **10 per hit passed through** (`HollowBodySkillXP`) | plugin (`Spot.cpp`) | measured |

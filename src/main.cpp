@@ -83,6 +83,7 @@ namespace
 		case SKSE::MessagingInterface::kNewGame:
 			ps::Portals::Get().CleanupOrphans();
 			ps::Pursuit::Snapshot("game loaded");
+			ps::View::OnGameLoaded();  // says once on screen if see-through could not start
 			SKSE::GetTaskInterface()->AddTask([]() { ps::Roleplay::Apply(); });  // after the load settles
 			if (a_msg->type == SKSE::MessagingInterface::kPostLoadGame) {
 				SKSE::GetTaskInterface()->AddTask([]() { ps::PocketLedger::OnGameLoaded(); });  // after the load settles
