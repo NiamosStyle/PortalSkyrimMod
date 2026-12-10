@@ -28,5 +28,6 @@ Nov 30 total from 37 h to 65 h. Long silent play-tests between messages are unde
 | 2026-11-30 | d858ac68 | 1.0 (0.4 already in the baseline; +0.6 new) | Hollow Body: enchantments, poisons, perk on-hit spells blocked (PASS); hours tally started |
 | 2026-12-02 | b01ff20a | 2.9 | Photo Mode (built, untried); Pocket Dimension renamed Portal Cache (PASS); take turns + fog in the picture (fog PASS); cull-bug explainer; stuck-draw lock investigated (not ours as far as seen, not reproduced) |
 | 2026-12-08 | 37b0b1b3 | 6.1 (shared with Protean: both ported together) | Skyrim 1.5.97: see-through + Hollow Body ported, every feature tested there (PASS); fresh install of the 1.0.1 zip PASS; release 1.0.1 built (not uploaded) |
+| 2026-12-10 | 3988a554 | 3.5 | 1.0.2 released (pushed + tagged; Nexus upload by the user): Survival travel switch, no XP for refused casts, see-through clash logging names the mod + message box, skill-hook owner logging; 1.5.97 reporter + skill-crash reporter investigated; tested on all three versions |
 
-**Running total:** ~99.6 h (as of 2026-12-08 end of session 37b0b1b3). Sessions 2026-12-03 to 12-06 (the 1.0.0 release) were not logged here: add them if wanted.
+**Running total:** ~103.1 h (as of 2026-12-10 end of session 3988a554). Sessions 2026-12-03 to 12-06 (the 1.0.0 release) were not logged here: add them if wanted.
