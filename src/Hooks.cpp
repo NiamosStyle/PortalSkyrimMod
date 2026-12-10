@@ -1,6 +1,7 @@
 #include "Hooks.h"
 
 #include "Portals.h"
+#include "HookOwner.h"
 #include "Spot.h"
 #include "Ward.h"
 
@@ -100,6 +101,9 @@ namespace ps::Hooks
 			g_origAddSkillExperience(a_this, a_av, a_points, a_object, a_action);
 		}
 
+		std::uintptr_t               g_skillExpAddr = 0;  // AddSkillExperience, once our hook is in
+		std::array<std::uint8_t, 16> g_skillExpBytes{};   // its first bytes right after hooking (our jump)
+
 		void InstallAddSkillExperience()
 		{
 			if (const auto st = MH_Initialize(); st != MH_OK && st != MH_ERROR_ALREADY_INITIALIZED) {
@@ -107,6 +111,11 @@ namespace ps::Hooks
 				return;
 			}
 			const auto addr = REL::Relocation<std::uintptr_t>{ RELOCATION_ID(39413, 40488) }.address();
+			if (const auto* p = reinterpret_cast<const std::uint8_t*>(addr); p[0] == 0xE9 || p[0] == 0xEB || (p[0] == 0xFF && p[1] == 0x25)) {
+				// Another mod got here first. MinHook builds on top of a jump safely, so we still hook; the log says who.
+				logger::warn("[xp] AddSkillExperience is already patched by another mod? found {}; hooking on top of it",
+					HookOwner::Describe(addr));
+			}
 			if (const auto st = MH_CreateHook(reinterpret_cast<void*>(addr), reinterpret_cast<void*>(&Hook_AddSkillExperience),
 					reinterpret_cast<void**>(&g_origAddSkillExperience));
 				st != MH_OK) {
@@ -118,6 +127,8 @@ namespace ps::Hooks
 				return;
 			}
 			logger::info("hooked PlayerCharacter::AddSkillExperience at {:#x}", addr);
+			g_skillExpAddr = addr;
+			std::memcpy(g_skillExpBytes.data(), reinterpret_cast<const void*>(addr), g_skillExpBytes.size());
 		}
 
 		template <class T>
@@ -126,6 +137,40 @@ namespace ps::Hooks
 			REL::Relocation<std::uintptr_t> vtbl{ a_vtable };
 			T::func = vtbl.write_vfunc(T::idx, T::thunk);
 			logger::info("hooked {} vfunc {:#x}", a_name, T::idx);
+		}
+	}
+
+	namespace
+	{
+		std::uintptr_t g_useSkillThunk = 0;
+		bool           g_skillHooksChecked = false;
+	}
+
+	void CheckSkillHooks()
+	{
+		if (g_skillHooksChecked) {
+			return;
+		}
+		g_skillHooksChecked = true;
+		bool ok = true;
+		if (g_skillExpAddr && std::memcmp(reinterpret_cast<const void*>(g_skillExpAddr), g_skillExpBytes.data(), g_skillExpBytes.size()) != 0) {
+			ok = false;
+			logger::warn("[xp] AddSkillExperience was patched again AFTER Portal Spheres: found {}. If the game crashes when a skill "
+						 "levels up, that mod and Portal Spheres are the likely clash.",
+				HookOwner::Describe(g_skillExpAddr));
+		}
+		if (g_useSkillThunk) {
+			REL::Relocation<std::uintptr_t> vtbl{ RE::VTABLE_PlayerCharacter[0] };
+			const auto                      now = reinterpret_cast<const std::uintptr_t*>(vtbl.address())[UseSkill::idx];
+			if (now != g_useSkillThunk) {
+				ok = false;
+				logger::warn("[xp] PlayerCharacter::UseSkill was replaced AFTER Portal Spheres, by {}. If the game crashes when a "
+							 "skill levels up, that mod and Portal Spheres are the likely clash.",
+					HookOwner::ModuleOf(now));
+			}
+		}
+		if (ok) {
+			logger::info("[xp] skill XP hooks are still ours after loading (AddSkillExperience, UseSkill)");
 		}
 	}
 
@@ -138,5 +183,6 @@ namespace ps::Hooks
 		WriteVfunc<TraceUpdate<BeamTag>>(RE::VTABLE_BeamProjectile[0], "BeamProjectile::UpdateImpl");
 		WriteVfunc<UseSkill>(RE::VTABLE_PlayerCharacter[0], "PlayerCharacter::UseSkill");
 		InstallAddSkillExperience();
+		g_useSkillThunk = reinterpret_cast<std::uintptr_t>(&UseSkill::thunk);
 	}
 }

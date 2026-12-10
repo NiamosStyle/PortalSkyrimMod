@@ -10,6 +10,8 @@
 - **See-through portals that can't start now say so**: a message on screen once per session, and the log names the
   mod that changed the game code first (for example `already patched by another mod? found a jump ..., in
   SomeMod.dll`). Every clash is listed, and none of the see-through hooks is installed unless all of them can be.
+- **Skill XP hooks are checked too**: if another mod patches the same skill-XP functions before or after Portal
+  Spheres, the log names it (useful if the game crashes when a skill levels up).
 
 ## 1.0.1 (2026-12-08)
 

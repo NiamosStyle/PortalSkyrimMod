@@ -12,4 +12,8 @@ namespace ps::HookOwner
 	// "a jump to 0x7ff7af960ef8 -> 0x7ffd1a2b3c40, in SomeMod.dll (+0x3c40)", or a description of why the
 	// owner can't be named. Read-only: it never writes to memory.
 	std::string Describe(std::uintptr_t a_at);
+
+	// The DLL or EXE holding a_addr as "Name.dll (+0x1234)", or "memory no DLL owns" (for a function pointer,
+	// e.g. a virtual function table entry another mod replaced).
+	std::string ModuleOf(std::uintptr_t a_addr);
 }

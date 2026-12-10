@@ -84,6 +84,7 @@ namespace
 			ps::Portals::Get().CleanupOrphans();
 			ps::Pursuit::Snapshot("game loaded");
 			ps::View::OnGameLoaded();  // says once on screen if see-through could not start
+			ps::Hooks::CheckSkillHooks();  // logs a mod that patched our skill-XP hooks after us
 			SKSE::GetTaskInterface()->AddTask([]() { ps::Roleplay::Apply(); });  // after the load settles
 			if (a_msg->type == SKSE::MessagingInterface::kPostLoadGame) {
 				SKSE::GetTaskInterface()->AddTask([]() { ps::PocketLedger::OnGameLoaded(); });  // after the load settles

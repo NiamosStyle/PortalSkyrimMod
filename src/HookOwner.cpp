@@ -85,6 +85,12 @@ namespace ps::HookOwner
 		}
 	}
 
+	std::string ModuleOf(std::uintptr_t a_addr)
+	{
+		const auto owner = ModuleAt(a_addr);
+		return owner.empty() ? std::format("{:#x} (memory no DLL owns)", a_addr) : owner;
+	}
+
 	std::string Describe(std::uintptr_t a_at)
 	{
 		const auto first = Follow(a_at);

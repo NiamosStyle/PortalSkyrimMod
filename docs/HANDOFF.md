@@ -13,6 +13,17 @@ task touches one of those areas.
 
 ### 1.0.2 (release in progress, 2026-12-10) and 1.0.3
 
+- **Crash report (2026-12-10, waiting on log + mod name):** "when a mod calls its skill advancement system and tries
+  to level me up a skill, this mod crashes the game; 100% repeatable, any skill". Our XP hooks (since 1.0.0):
+  PlayerCharacter::UseSkill vtable 0xF7 and a MinHook on AddSkillExperience (39413/40488) with NO prologue check.
+  **Not reproduced with vanilla calls** (1.7.104, DevBench, 1.0.2 DLL 9907dd5b): Game.AdvanceSkill Conjuration 1500
+  (53 -> 54, both hooks logged it, on a Papyrus thread), Destruction/OneHanded 3000, IncrementSkill Alchemy,
+  IncrementSkillBy Smithing 2: no crash. So most likely a clash with that mod's OWN hook on the same function
+  (it patching after us and copying our jump, or vtable chaining). **Built (a8ed003c):** no refusal (a check at
+  install can't see a mod that patches AFTER us); instead owner logging: a jump already on AddSkillExperience is
+  named (`hooking on top of it`), and after the first load `Hooks::CheckSkillHooks` re-reads AddSkillExperience's
+  first bytes and the UseSkill vtable entry and names whoever replaced them. Seen on 1.7.104: `skill XP hooks are
+  still ours after loading`. The 'patched AFTER' branch is untested (needs a mod that does it).
 - **1.0.2 = Survival + no XP for refused casts + owner logging + on-screen notice** (user, 2026-12-10: ship it so
   reports come with better logs). Version bumped, CHANGELOG + README written. **Cones/streams/beams -> 1.0.3.**
   Chaining over another mod's hook: later, once a reporter's log names a mod worth chaining onto. No README line
@@ -25,6 +36,7 @@ task touches one of those areas.
   D1 Map Portal removed from the changelog XP line (powers give no XP); D2 commit before zip; D3 date set; D4 keep
   the owner self-check lines; D5 keep the test switch. S1: refused Reach Through (no lock) and Exile (Balgruuf,
   essential) both `refused: its cast XP is dropped`, no grant, no meter change: PASS.
+  S2 (1.5 s XP wait vs a slow Papyrus answer for the quest-lock check): LEFT by the user (rare, no worse than 1.0.1).
 
 - **Ice Storm doesn't go through portals (user report, 2026-12-10).** Not a bug in transit: an unsupported projectile
   type. Ice Storm is a **Cone** projectile (type 16; docs/WARD_BEAMS.md table, read from Skyrim.esm), and transit is
