@@ -37,6 +37,16 @@ task touches one of those areas.
   the owner self-check lines; D5 keep the test switch. S1: refused Reach Through (no lock) and Exile (Balgruuf,
   essential) both `refused: its cast XP is dropped`, no grant, no meter change: PASS.
   S2 (1.5 s XP wait vs a slow Papyrus answer for the quest-lock check): LEFT by the user (rare, no worse than 1.0.1).
+  PRE-EXISTING (left by the user for 1.0.2): the zip puts README.md, CHANGELOG.md and LICENSE.txt in Data's root, so
+  MO2 flags a harmless conflict with Protean (same three names). Fix some day: unique names in tools/make_release.py
+  (and Protean's), licence as SKSE/Plugins/PortalSpheres-LICENSE.txt.
+  Zip built 2026-12-10 from 9769c3b: dist/PortalSpheres-1.0.2.zip, 38 files; vs the Nexus 1.0.1 zip only DLL
+  (a8ed003c), INI, README, CHANGELOG differ.
+  **1.5.97 PASS (zip installed through the copy's MO2 as mod `PortalSpheres`; the old hand-made `Portal Spheres`
+  1.0.1 folder unticked, kept for rollback):** ForceSeeThroughFail -> message box seen + `TEST:` and refusal lines;
+  without it -> see-through works (by eye: Debug = false logs warnings/errors only, so no 'ready' line).
+  **1.6.1170 PASS** (same: zip as `PortalSpheres`, old hand-made `Portal Spheres` e90ca1a8 unticked): see-through
+  works, log clean (only the CullTests warning from the user's test INI). All three versions tested.
 
 - **Ice Storm doesn't go through portals (user report, 2026-12-10).** Not a bug in transit: an unsupported projectile
   type. Ice Storm is a **Cone** projectile (type 16; docs/WARD_BEAMS.md table, read from Skyrim.esm), and transit is
