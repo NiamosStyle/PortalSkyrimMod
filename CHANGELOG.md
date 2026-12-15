@@ -5,6 +5,8 @@
 - **Leave skills alone**: new switch `NoSkills` (INI `[General]`, F1 > Tuning, default off, needs a restart). On, Portal
   Spheres installs no skill-experience hooks and gives no skill XP of its own (Hollow Body, Falling Stone, Reflection
   Ward, fall kills), so it can't clash with a skill or levelling mod. Casting the spells still trains Conjuration.
+- **Unique file names**: the readme, changelog and licence are now `README Portal.md`, `CHANGELOG Portal.md` and
+  `LICENSE Portal.txt`, so they no longer clash with other mods' files of the same name in MO2 or Vortex.
 
 ## 1.0.2 (2026-12-10)
 

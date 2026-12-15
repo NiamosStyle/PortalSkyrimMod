@@ -3,7 +3,8 @@
 Usage:  python -I tools/make_release.py <version> <OhnielScream.xwm>
   The scream is a vanilla voice line, not in the repo: pass the one tools/make_scream.py wrote (it is checked by hash).
 Contents: PortalSpheres.esp, SKSE/Plugins/PortalSpheres.dll (build/release, so build first) + .ini, meshes/, textures/,
-Sound/FX/PortalSpheres/OhnielScream.xwm, README.md, CHANGELOG.md, LICENSE.txt.
+Sound/FX/PortalSpheres/OhnielScream.xwm, "README Portal.md", "CHANGELOG Portal.md", "LICENSE Portal.txt" (unique names:
+Protean ships README.md/CHANGELOG.md/LICENSE.txt, and MO2 flagged the clash).
 """
 import hashlib
 import os
@@ -48,9 +49,9 @@ def main():
             files.append((src, os.path.relpath(src, data).replace(os.sep, "/")))
     files.append((dll, "SKSE/Plugins/PortalSpheres.dll"))
     files.append((scream, "Sound/FX/PortalSpheres/OhnielScream.xwm"))
-    files.append((os.path.join(ROOT, "README.md"), "README.md"))
-    files.append((os.path.join(ROOT, "CHANGELOG.md"), "CHANGELOG.md"))
-    files.append((os.path.join(ROOT, "LICENSE"), "LICENSE.txt"))
+    files.append((os.path.join(ROOT, "README.md"), "README Portal.md"))
+    files.append((os.path.join(ROOT, "CHANGELOG.md"), "CHANGELOG Portal.md"))
+    files.append((os.path.join(ROOT, "LICENSE"), "LICENSE Portal.txt"))
 
     names = [z for _s, z in files]
     if len(names) != len(set(names)):
