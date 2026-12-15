@@ -438,6 +438,15 @@ skill usage 1.0), so holding the ward may train Restoration too. Unchecked.
 
 All plugin amounts are F1-menu sliders and INI keys; 0 turns one off.
 
+**Leave skills alone (`NoSkills = true`, INI `[General]`, or F1 > Tuning; needs a restart):** for anyone whose skill
+or levelling mod clashes with Portal Spheres. The plugin then installs **no** skill-experience hooks
+(`PlayerCharacter::UseSkill`, `AddSkillExperience`) and pays none of the plugin XP in the table above (Hollow Body,
+Falling Stone, Reflection Ward, fall kills). The log says `NoSkills = true: skill XP hooks NOT installed`. What stays,
+because it is the game's own or needs those hooks to stop: casting the spells trains Conjuration like any spell; a
+cast that is refused keeps its XP; missiles and arrows the ward sends back can train Destruction or Archery. Ward
+strength and Reach Through's lock limits still read Conjuration (reading a skill can't clash with anything).
+"Reset all settings to defaults" keeps this choice.
+
 ## Limitations
 
 - **Community Shaders: turn off its water reflections** (Dynamic Cubemaps > "Enable Screen Space Reflections"),

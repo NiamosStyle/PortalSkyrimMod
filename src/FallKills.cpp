@@ -61,7 +61,7 @@ namespace ps::FallKills
 				const bool linked = now - link.markedAt <= kLinkWindow;
 				const bool fell = IsAirborne(victim) || link.airborne || now - link.lastAirborne <= kLandWindow;
 				const bool friendly = victim->IsPlayerTeammate();
-				const float xp = st.fallKillXP + st.fallKillXPPerLevel * static_cast<float>(victim->GetLevel());
+				const float xp = st.noSkills ? 0.0f : st.fallKillXP + st.fallKillXPPerLevel * static_cast<float>(victim->GetLevel());
 
 				logger::info("[fallkill] {:08X} '{}' died: noKiller {}, linked {} ({:.1f}s), fell {}, teammate {}, xp {:.1f}{}", victim->GetFormID(),
 					victim->GetDisplayFullName() ? victim->GetDisplayFullName() : "", noKiller, linked, now - link.markedAt, fell, friendly, xp,

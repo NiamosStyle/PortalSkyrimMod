@@ -258,7 +258,7 @@ namespace ps::Rock
 			const float after = a_target->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth);
 			// No separate stagger: the stone's own collision knocks the target over (an extra AIProcess::KnockExplosion
 			// push changed nothing at any strength, tested 2026-10-19).
-			if (const float xp = Settings::Get().fallingStoneSkillXP; xp > 0.0f) {
+			if (const float xp = Settings::Get().fallingStoneSkillXP; xp > 0.0f && !Settings::Get().noSkills) {
 				player->AddSkillExperience(RE::ActorValue::kConjuration, xp);
 			}
 			logger::info("[stone] damage cast on {:08X}: {:.0f} asked, health {:.1f} -> {:.1f} (read at once; the engine applies it a moment later), in combat {}", a_target->GetFormID(),

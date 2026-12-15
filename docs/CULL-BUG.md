@@ -9,6 +9,24 @@ Nov 29-30 folders keep their logs, text dumps and PNG previews; their raw target
 after the findings below were written down. `research/cull-bug-2026-12-03-1.6.1170/` (a real sighting on 1.6.1170, with
 the per-draw traces) is kept whole and has **not been analysed yet**: start there.
 
+**Reporter capture 2026-12-07 (received 2026-12-13, v1.0.0, cull test 0, no description yet):** kept untracked in the
+old private copy's `research/cull-bug-2026-12-07-reporter/` (its log holds the reporter's Windows user name: never commit).
+Frame 3097: blue (first) visits 1478 nodes, pre-pass 712 / colour 1470 draws; orange (second) 1286 nodes, 474 / 1167.
+Both pictures draw plenty of nearby geometry, unlike our sightings (loaded cells gone, depth empty), and the screenshot's
+orange ball shows rock and stairs. A capture frame always makes both pictures, so it does not show what mode 0 alternation
+showed in normal play. **NOT this bug (reporter's words, read 2026-12-13):** ENB + Terrain Helper + Theo's Render
+Pipeline + DLSS Quality + "DLSS 5"; "when the camera points at the portal everything looks broken", "landscape texture still black" in the
+picture; mode 1 (blue skipped) did NOT help (mode 1 fixed the cull bug every time), and the pictures still contain
+objects. Read as: the landscape INSIDE the ball pictures renders black (the screenshots show nothing wrong outside the
+balls). First screenshot (user's copy, 2026-12-13): in the near blue ball the grass/rocks are fine but the ground under
+them is black (snow outside). The link's blue-flames ball = cull test mode 1 (blue skipped), expected. Terrain Helper
+source (github hakasapl/TerrainHelper, read 2026-12-13): it only activates when ENB is loaded, and just binds height
+maps (PS slots 16-21) in BSLightingShader::SetupMaterial for EVERY draw, so our pictures get them too; ENB's shaders do
+the terrain shading -> ENB is the main suspect. Asked the reporter (2026-12-13): Shift+F12 (ENB off) while looking
+at a ball; does the ground come back? (Unsure Shift+F12 also drops ENB's shader replacements.) Repro, if ever: ENB
+goes in the game root, so use the 1.6.1170 test copy, never the main install. Planned item HANDOFF "Shader mods"
+(i)/(iv) was never done.
+
 ## Test tools: the hidden switch (2026-12-05, in the released DLL)
 
 The test tools below ship in the release but are **off** for everyone. To turn them on, create

@@ -207,6 +207,10 @@ namespace ps::Menu
 				"The other portal, seen inside a portal, is a see-through ball too and shows your previous frame, so two portals facing each other make a tunnel. Applies at once.");
 			Check("See through portals (restart)", &g_draft.seeThrough,
 				"Look into a portal and see the other side. The world is drawn a second time, which costs framerate while a portal is in view. Takes effect after restarting the game.");
+			Check("Leave skills alone (restart)", &g_draft.noSkills,
+				"Portal Spheres installs no skill-experience hooks and gives no skill experience of its own (fall kills, Falling Stone, Hollow Body, Reflection Ward), "
+				"so it can't clash with a skill or levelling mod. Casting the spells still trains Conjuration as any spell does. Takes effect after restarting the game. "
+				"Reset to defaults keeps this choice.");
 			ui::SeparatorText("Bug testing: DO NOT TOUCH UNLESS YOU KNOW WHAT YOU ARE DOING");
 			Check("Take turns (one picture per frame)", &g_draft.seeThroughAlternate,
 				"With both balls on screen, each ball's picture is made every other frame, in turn. Fixes trees and ground going missing in one ball, and halves the cost. Leave it on: off brings the bug back. Applies at once.");
@@ -215,7 +219,9 @@ namespace ps::Menu
 			Check("Debug log", &g_draft.debug, "Log every placement, teleport and velocity change to SKSE/PortalSpheres.log.");
 			ui::Spacing();
 			if (ui::Button("Reset all settings to defaults")) {
+				const bool noSkills = g_draft.noSkills;  // a compatibility choice, not tuning: a reset must not turn the hooks back on
 				g_draft = Settings{};
+				g_draft.noSkills = noSkills;
 				Commit(true);
 			}
 			ui::TextDisabled("Settings are saved to Data/SKSE/Plugins/PortalSpheres.ini.");

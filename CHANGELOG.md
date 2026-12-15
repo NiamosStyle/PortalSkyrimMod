@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 (2026-12-15)
+
+- **Leave skills alone**: new switch `NoSkills` (INI `[General]`, F1 > Tuning, default off, needs a restart). On, Portal
+  Spheres installs no skill-experience hooks and gives no skill XP of its own (Hollow Body, Falling Stone, Reflection
+  Ward, fall kills), so it can't clash with a skill or levelling mod. Casting the spells still trains Conjuration.
+
 ## 1.0.2 (2026-12-10)
 
 - **Survival Mode**: Return to Anchor and Map Portal now work while Survival Mode is on (it keeps fast travel off).

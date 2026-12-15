@@ -33,6 +33,10 @@ namespace ps
 		float seeThroughGlint{ 0.04f };    // the painted glass glint on a see-through ball (was 1.2: read as sun glare); 0.04 (user's tested value, 2026-12-05); live
 		float seeThroughSunGlint{ 1.2f };  // the REAL sun's glint: on the brightest vanilla day (SkyrimClear); x the weather's sun glare vs that day, none at night / indoors; 0 = off; live
 		bool  portalCircles{ false };  // main portals use the disc meshes (circle) instead of the spheres; read at load (restart)
+		// No skill interaction (user, 2026-12-15): the skill-XP hooks (UseSkill, AddSkillExperience) are not installed
+		// and the mod grants no XP of its own, so nothing here can clash with a skill mod. Hooks: read at load (restart);
+		// the grants check it live. The engine's own cast XP for the Conjuration spells is untouched.
+		bool  noSkills{ false };
 
 		// Who and what uses the spheres (the player always can, unless riding and skipMounted)
 		bool affectNPCs{ true };

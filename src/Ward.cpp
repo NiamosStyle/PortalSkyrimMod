@@ -590,7 +590,7 @@ namespace ps
 		if (st.wardPlaySound) {
 			PlayDeflectSound(_sound, hit.point);
 		}
-		if (st.wardSkillXPPerReflect > 0.0f && !st.immersiveRoleplay) {  // Immersive Roleplay: no XP
+		if (st.wardSkillXPPerReflect > 0.0f && !st.immersiveRoleplay && !st.noSkills) {  // Immersive Roleplay: no XP
 			player->AddSkillExperience(RE::ActorValue::kConjuration, st.wardSkillXPPerReflect);
 		}
 		if (st.wardMagickaPerReflect > 0.0f) {
@@ -744,7 +744,7 @@ namespace ps
 				}
 			} else if (auto& last = _oneShotLast[spell->GetFormID()]; !_echo.running && _clock - last >= kOneShotGap) {
 				last = _clock;  // per spell: a Chain Lightning right after a Lightning Bolt still goes back
-				if (CastEcho(a_player, spell, attacker) && st.wardSkillXPPerReflect > 0.0f && !st.immersiveRoleplay) {
+				if (CastEcho(a_player, spell, attacker) && st.wardSkillXPPerReflect > 0.0f && !st.immersiveRoleplay && !st.noSkills) {
 					a_player->AddSkillExperience(RE::ActorValue::kConjuration, st.wardSkillXPPerReflect);
 				}
 			}
@@ -921,7 +921,7 @@ namespace ps
 				_echo.xpSeconds += static_cast<float>(a_delta);
 				while (_echo.xpSeconds >= 1.0f) {
 					_echo.xpSeconds -= 1.0f;
-					if (st.wardSkillXPPerReflect > 0.0f && !st.immersiveRoleplay) {  // Immersive Roleplay: no XP
+					if (st.wardSkillXPPerReflect > 0.0f && !st.immersiveRoleplay && !st.noSkills) {  // Immersive Roleplay: no XP
 						a_player->AddSkillExperience(RE::ActorValue::kConjuration, st.wardSkillXPPerReflect);
 					}
 				}

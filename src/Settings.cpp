@@ -75,6 +75,8 @@ namespace ps
 				"true = a portal's picture gets the same fog as the real view (distance haze, weather fog). Off = the picture is drawn without fog, as before. Needs Community Shaders: without it the picture is never fogged (the plain game's fog differs). Applies at once." },
 			{ "SeeThroughTunnel", &Settings::seeThroughTunnel,
 				"true = the other portal, seen inside a portal, is a see-through ball too and shows your previous frame, so two portals facing each other make a tunnel (each level lags one frame). Applies at once." },
+			{ "NoSkills", &Settings::noSkills,
+				"true = Portal Spheres leaves skills alone: it installs no skill-experience hooks and gives no skill experience of its own (fall kills, Falling Stone, Hollow Body, Reflection Ward). Use it if another skill or levelling mod clashes with Portal Spheres. Casting the spells still trains Conjuration as any spell does, and a spell the ward sends back can train Destruction or Archery. Takes effect after a restart." },
 			{ "SeeThrough", &Settings::seeThrough,
 				"true = you see the other side through an open portal (the world is drawn a second time from the other portal; costs framerate). Takes effect after a restart." },
 			{ "PortalCircles", &Settings::portalCircles,

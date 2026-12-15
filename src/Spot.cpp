@@ -1592,7 +1592,7 @@ namespace ps::Spot
 			g_passTime = std::chrono::steady_clock::now();
 			// Trains only when it works, like vanilla's armor spells (experience when struck) and wards
 			// (when they block); the effect's own SkillUsageMultiplier is 0, so casting gives nothing.
-			if (const float xp = Settings::Get().hollowBodySkillXP; xp > 0.0f) {
+			if (const float xp = Settings::Get().hollowBodySkillXP; xp > 0.0f && !Settings::Get().noSkills) {
 				player->AddSkillExperience(RE::ActorValue::kConjuration, xp);
 			}
 			a_hit.totalDamage = 0.0f;

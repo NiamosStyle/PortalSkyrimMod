@@ -11,6 +11,34 @@ task touches one of those areas.
 
 ## START HERE (updated 2026-11-28, end of the long session)
 
+### 1.0.3 = the NoSkills switch ONLY (user, 2026-12-15). Version plan shifts: cones/streams/beams + the clearer refusal message -> 1.0.4
+
+**Shader-mod chaining (cb0b298) is OUT: reverted on main (3e92c67), kept on branch `see-through-chain`.** It does not
+work: (a) the 1.5.97 reporter (plain Community Shaders) tried v1.0.2-test-cs and got the see-through ball drawn OFFSET
+from the real portal (the real portal's flame wisps in one place, an empty "literally see-through" ball elsewhere,
+lining up only up close); (b) reproduced 2026-12-15 on 1.7.104 with **Bottled Shaders 2.0.14** (Nexus 192816, a CS fork,
+test profile only) + Reverse Z-Buffer ON: hook chained, "ready", but orange ball = no picture (plain see-through),
+blue up close = black unlit shapes; (c) Reverse Z-Buffer OFF: Bottled Shaders no longer hooks BuildCameraStateData
+(no clash, our hook plain), yet the SAME offset + dark picture. So the community "turn off Reverse Z" hint is NOT
+enough under Bottled Shaders, and must NOT go into the refusal message as a fix. Suspects (untested): its Upscaling
+feature (DLSS: lower render size + jitter -> picture placed wrong) and its main-camera-only lighting (Radiance
+Cascades, Skylighting, IBL -> unlit picture). Next step if ever: Bottled Shaders, one feature off at a time, Upscaling
+first. Screenshots: game folder ScreenShot291-293.png.
+Note: Bottled Shaders recompiles all shaders when Reverse Z is toggled (~20+ min on this laptop, CPU 100%).
+
+### NoSkills switch (2026-12-15; PASS in game on 1.7.104)
+
+User: offer a version with NO skill interaction, as a switch. Scope chosen by the user: only (1) the two skill-XP
+hooks and (2) the XP the plugin grants; ward strength / lock limits reading Conjuration and the records' Conjuration
+school stay ("nothing else could cause a problem with someone else's mod"). `NoSkills = true` ([General], F1 > Tuning
+"Leave skills alone (restart)"): Hooks::Install skips UseSkill + AddSkillExperience (warn line `NoSkills = true: skill
+XP hooks NOT installed`), CheckSkillHooks stays quiet, grants in FallKills/Rock/Spot(Hollow Body)/Ward x3 skipped;
+Reset to defaults keeps it. Known with it on: refused casts keep engine XP; ward-sent-back missiles/arrows can train
+Destruction/Archery. Old DLL + INI: C:/Modding/PortalSpheres/.backups/pre-noskills-2026-12-15.
+Tested 2026-12-15 (Spawn Arena, NoSkills = true, XPTrace meter watch on all skills): 5 Hollow Body pass-throughs + 17
+Firebolts sent back by the ward -> NO Conjuration meter change; Destruction +~59 per Firebolt sent back (expected).
+Note: ActorValueInfo form 0x459 is NOT Conjuration (read a constant); trust the [xp] meter lines.
+
 ### 1.0.2 (release in progress, 2026-12-10) and 1.0.3
 
 - **Crash report (2026-12-10, waiting on log + mod name):** "when a mod calls its skill advancement system and tries
@@ -24,10 +52,30 @@ task touches one of those areas.
   named (`hooking on top of it`), and after the first load `Hooks::CheckSkillHooks` re-reads AddSkillExperience's
   first bytes and the UseSkill vtable entry and names whoever replaced them. Seen on 1.7.104: `skill XP hooks are
   still ours after loading`. The 'patched AFTER' branch is untested (needs a mod that does it).
+  **Second report (2026-12-13, no log):** reporter uses Beyond Skills (Nexus 200686). Its source (read 2026-12-13) adds
+  CHARACTER XP by writing PlayerSkills::Data::xp directly; it never calls UseSkill/AddSkillExperience, so our ward XP
+  filter never runs for it. Its one patch (jmp at id 51652) is not a function we hook. Ruled out as the clash partner.
+  Exact words: crash on skill level-up + "can't invest point if open my skill tree menu normally", gone after disabling
+  "the mod". Id 51652 = HUDNotifications vfunc on AE (1.6.1170) but lands INSIDE StatsMenu code on 1.5.97 (+0x8C20C0), and
+  its replacement never calls the original -> Beyond Skills breaks the skills menu on 1.5.97 by itself. Reporter's game
+  version unknown (the one thing to ask).
 - **1.0.2 = Survival + no XP for refused casts + owner logging + on-screen notice** (user, 2026-12-10: ship it so
   reports come with better logs). Version bumped, CHANGELOG + README written. **Cones/streams/beams -> 1.0.3.**
   Chaining over another mod's hook: later, once a reporter's log names a mod worth chaining onto. No README line
   about Riftweaver (user: unnecessary).
+- **Third CS-hook report (2026-12-13, Nexus comment, 1.0.2, AE 1.6.1179 + Bottled Shaders):** the same refusal,
+  `State::BuildCameraStateData ... in CommunityShaders.dll (+0xdbbaf0)`, 1 of 3 hooks refused. Another commenter: see-through
+  breaks when **Reverse Z-Buffer** is on in Bottled Shaders / Open Shaders. **COMMUNITY-REPORTED FIX** (found by a
+  Nexus commenter, not by us; untested here, it fits, see KB 2026-12-13): turn Reverse Z-Buffer off. Credit the
+  community if it goes into the README, changelog or a reply. If
+  that's true, the trigger is a feature toggle, not the game version, and the d23f9981 chaining plan needs a Reverse-Z
+  render test before it ships: our oblique near plane and depth-equal colour pass assume standard depth. Also the
+  refusal text "can't be installed on 1-6-1179-0" reads as "your game version isn't supported" (the reporter
+  read it that way). Reword it to name the clash, not the version.
+  **DECIDED (user, 2026-12-13): the message fix goes in 1.0.3.** Log line (View.cpp:3519) AND the on-screen
+  message box: name the mod that holds the hook (HookOwner already knows it) and drop the "on <version>" wording.
+  For a CommunityShaders.dll owner, add the community-reported hint: "try turning off Reverse Z-Buffer in your
+  shader mod". Test with ForceSeeThroughFail / SimulateForeignBuildHook (PortalSpheres_Test.ini).
 - **On-screen notice BUILT (f2a3c0d3, not yet seen in game):** View::Failed() on any start failure except
   SeeThrough = false (and on the two-exceptions shutdown) -> one HUD message per session after the first load
   (`View::OnGameLoaded` from kPostLoadGame/kNewGame). SEEN in game on 1.7.104 (first as a HUD note: too small,
@@ -57,7 +105,8 @@ task touches one of those areas.
   collisionShape), so "move it" doesn't fit; the likely way is WARD_BEAMS.md Method 1 (swallow at the entry portal,
   re-cast the same spell from the exit portal, as the original caster). Check the README/description wording
   ("missile spells") so it doesn't promise every spell. **DECIDED (user, 2026-12-10): 1.0.3 (moved from 1.0.2) carries Cones, Flame
-  streams AND Beams; every one of them gets tested in game.**
+  streams AND Beams; every one of them gets tested in game.** Also in 1.0.3 (user, 2026-12-13): the clearer
+  see-through refusal message (see "Third CS-hook report" above).
 
 - **Map Portal refuses under Survival Mode (user report, 2026-12-10).** Cause (read from code, not yet reproduced):
   `IfFastTravelAllowed` (src/Spot.cpp) asks `Game.IsFastTravelControlsEnabled`, which is false after any script's

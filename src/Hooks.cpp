@@ -2,6 +2,7 @@
 
 #include "Portals.h"
 #include "HookOwner.h"
+#include "Settings.h"
 #include "Spot.h"
 #include "Ward.h"
 
@@ -152,6 +153,9 @@ namespace ps::Hooks
 			return;
 		}
 		g_skillHooksChecked = true;
+		if (!g_skillExpAddr && !g_useSkillThunk) {
+			return;  // NoSkills (or the hook failed, already logged): nothing of ours to check
+		}
 		bool ok = true;
 		if (g_skillExpAddr && std::memcmp(reinterpret_cast<const void*>(g_skillExpAddr), g_skillExpBytes.data(), g_skillExpBytes.size()) != 0) {
 			ok = false;
@@ -181,6 +185,10 @@ namespace ps::Hooks
 		WriteVfunc<ProjectileUpdate<ArrowTag>>(RE::VTABLE_ArrowProjectile[0], "ArrowProjectile::UpdateImpl");
 		WriteVfunc<TraceUpdate<FlameTag>>(RE::VTABLE_FlameProjectile[0], "FlameProjectile::UpdateImpl");
 		WriteVfunc<TraceUpdate<BeamTag>>(RE::VTABLE_BeamProjectile[0], "BeamProjectile::UpdateImpl");
+		if (Settings::Get().noSkills) {
+			logger::warn("[xp] NoSkills = true: skill XP hooks NOT installed (UseSkill, AddSkillExperience); Portal Spheres grants no XP");
+			return;
+		}
 		WriteVfunc<UseSkill>(RE::VTABLE_PlayerCharacter[0], "PlayerCharacter::UseSkill");
 		InstallAddSkillExperience();
 		g_useSkillThunk = reinterpret_cast<std::uintptr_t>(&UseSkill::thunk);
