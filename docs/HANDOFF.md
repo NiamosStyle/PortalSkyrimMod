@@ -11,6 +11,16 @@ task touches one of those areas.
 
 ## START HERE (updated 2026-11-28, end of the long session)
 
+### START HERE (2026-12-15): 1.0.3 RELEASED on Nexus (tag v1.0.3, 75275b5). Next = 1.0.4
+
+**1.0.4 plan (user decisions, carried over):** (1) Cones, Flame streams AND Beams through portals, each tested in game
+(see "Ice Storm" below; Method 1 = swallow at entry, re-cast from exit); (2) the clearer see-through refusal message
+(name the mod holding the hook, drop the "on <version>" wording). Do NOT add the "turn off Reverse Z" hint: disproven
+under Bottled Shaders (below). Release baseline: dist/release-1.0.3/. Doc files in the zip are now "README Portal.md",
+"CHANGELOG Portal.md", "LICENSE Portal.txt" (tools/make_release.py).
+**User's install state:** MO2 "Portal Spheres" holds the pre-revert test DLL + INI with NoSkills = true, Debug = true
+(the user may have installed the 1.0.3 zip since: check before deploying). Test profile: Community Shaders was left unticked.
+
 ### 1.0.3 = the NoSkills switch ONLY (user, 2026-12-15). Version plan shifts: cones/streams/beams + the clearer refusal message -> 1.0.4
 
 **Shader-mod chaining (cb0b298) is OUT: reverted on main (3e92c67), kept on branch `see-through-chain`.** It does not
